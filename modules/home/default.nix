@@ -19,6 +19,7 @@
     ./direnv.nix
     ./browser.nix
     ./vicinae.nix
+    ./eye-break.nix
     ./keepassxc.nix
     ./ssh.nix
   ];
