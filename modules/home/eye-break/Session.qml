@@ -28,7 +28,8 @@ Singleton {
     readonly property bool onBreak: state === "break"
 
     property double now: Date.now()
-    property double workEnd: now + workDuration * 1000
+    // Not derived from `now`: that would re-evaluate on every tick and never expire.
+    property double workEnd: Date.now() + workDuration * 1000
     readonly property int workRemaining: Math.max(0, Math.ceil((workEnd - now) / 1000))
     readonly property bool warning: state === "work" && !idle.isIdle && workRemaining <= warningLead
 
