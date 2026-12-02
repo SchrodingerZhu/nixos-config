@@ -52,6 +52,9 @@
   # interface, and then no container starts. The other hosts run without it.
   virtualisation.podman.defaultNetwork.settings.dns_enabled = lib.mkForce false;
 
+  # ZFS 2.4.4 on this kernel cannot open .zfs/snapshot directories (ELOOP).
+  backupProton.mountSnapshots = true;
+
   # Prebuilt NVIDIA kernel and driver from the maintainer of the module.
   nix.settings = {
     extra-substituters = [ "https://graham33.cachix.org" ];

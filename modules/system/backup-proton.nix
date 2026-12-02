@@ -47,12 +47,42 @@ let
 
   unit = "restic-backups-proton";
   datasets = [
-    "rpool/safe/persist"
-    "rpool/safe/home"
+    {
+      name = "rpool/safe/persist";
+      mountpoint = "/persist";
+    }
+    {
+      name = "rpool/safe/home";
+      mountpoint = "/home";
+    }
   ];
   snapName = "restic";
+
+  mountSnapshots = config.backupProton.mountSnapshots;
+  # Where restic reads the frozen view of a dataset.
+  snapshotPath =
+    dataset:
+    if mountSnapshots then
+      "/run/restic-snapshot${dataset.mountpoint}"
+    else
+      "${dataset.mountpoint}/.zfs/snapshot/${snapName}";
+  # The unit has its own mount namespace (PrivateTmp); mount in the one of
+  # the host so that the mount is visible to every process of the unit.
+  hostMount = "${pkgs.util-linux}/bin/nsenter -t 1 -m --";
 in
 {
+  options.backupProton.mountSnapshots = lib.mkOption {
+    type = lib.types.bool;
+    default = false;
+    description = ''
+      Mount the snapshots under /run/restic-snapshot instead of reading them
+      through .zfs/snapshot. Set this where the automount of .zfs/snapshot
+      does not work (ZFS 2.4 on some kernels fails with ELOOP). The paths in
+      the repository are then /run/restic-snapshot/<mountpoint>.
+    '';
+  };
+
+  config = {
   services.restic.backups.proton = {
     repository = "rclone:protondrive:backups/restic/${config.networking.hostName}";
     passwordFile = "/persist/secrets/restic-password";
@@ -66,10 +96,7 @@ in
     progressFps = 1.0 / 30;
 
     # Frozen views of the datasets (see prepare/cleanup below).
-    paths = [
-      "/persist/.zfs/snapshot/${snapName}"
-      "/home/.zfs/snapshot/${snapName}"
-    ];
+    paths = map snapshotPath datasets;
     # Patterns without a leading "/" match any path suffix, i.e. under every
     # user's home. Re-downloadable or churny data only.
     exclude = [
@@ -119,28 +146,26 @@ in
     backupPrepareCommand = ''
       #!${pkgs.runtimeShell}
       set -eu
-      for ds in ${lib.escapeShellArgs datasets}; do
-        ${zfs} destroy "$ds@${snapName}" 2>/dev/null || true
-        ${zfs} snapshot "$ds@${snapName}"
-        # Mount the snapshot here instead of leaving it to the automount of
-        # .zfs/snapshot, which fails with ELOOP on some kernel and ZFS pairs
-        # (spark: ZFS 2.4.4 on the NVIDIA 7.0 kernel).
-        mnt=$(${zfs} get -H -o value mountpoint "$ds")
-        ${pkgs.util-linux}/bin/mount -t zfs "$ds@${snapName}" "$mnt/.zfs/snapshot/${snapName}" 2>/dev/null || true
-      done
-    '';
+    ''
+    + lib.concatMapStrings (dataset: ''
+      ${zfs} destroy ${dataset.name}@${snapName} 2>/dev/null || true
+      ${zfs} snapshot ${dataset.name}@${snapName}
+    ''
+    + lib.optionalString mountSnapshots ''
+      ${hostMount} ${pkgs.coreutils}/bin/mkdir -p ${snapshotPath dataset}
+      ${hostMount} ${pkgs.util-linux}/bin/mount -t zfs -o ro ${dataset.name}@${snapName} ${snapshotPath dataset}
+    '') datasets;
     # Runs from postStop, i.e. also after a failed backup.
     backupCleanupCommand = ''
       #!${pkgs.runtimeShell}
-      for ds in ${lib.escapeShellArgs datasets}; do
-        mnt=$(${zfs} get -H -o value mountpoint "$ds")
-        ${pkgs.util-linux}/bin/umount "$mnt/.zfs/snapshot/${snapName}" 2>/dev/null || true
-        for i in 1 2 3 4 5; do
-          ${zfs} destroy "$ds@${snapName}" 2>/dev/null && break
-          sleep 2
-        done
+    ''
+    + lib.concatMapStrings (dataset: ''
+      ${lib.optionalString mountSnapshots hostMount} ${pkgs.util-linux}/bin/umount ${snapshotPath dataset} 2>/dev/null || true
+      for i in 1 2 3 4 5; do
+        ${zfs} destroy ${dataset.name}@${snapName} 2>/dev/null && break
+        sleep 2
       done
-    '';
+    '') datasets;
   };
 
   systemd.services.restic-backups-proton = {
@@ -216,5 +241,6 @@ in
       OnUnitActiveSec = "5min";
       AccuracySec = "30s";
     };
+  };
   };
 }
