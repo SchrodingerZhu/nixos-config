@@ -42,14 +42,9 @@
 
   # NVIDIA kernel (4K pages, as DGX OS ships it), open driver, container
   # toolkit and fwupd come from the module. The driver stays on its default
-  # memory mode (CDMM).
-  hardware.dgx-spark = {
-    enable = true;
-    fanControl = {
-      enable = true;
-      curve.enable = true;
-    };
-  };
+  # memory mode (CDMM). No fanControl: its driver needs the embedded
+  # controller of NVIDIA's own DGX Spark and does not load on the Dell board.
+  hardware.dgx-spark.enable = true;
   services.dgx-dashboard.enable = lib.mkForce false;
 
   # Prebuilt NVIDIA kernel and driver from the maintainer of the module.

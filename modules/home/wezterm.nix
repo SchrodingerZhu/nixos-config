@@ -1,5 +1,9 @@
 # Shared WezTerm styling for the laptop and workstation under niri.
-{ ... }:
+{ osConfig, lib, ... }:
+let
+  # WebGpu renders badly with the NVIDIA driver (spark); OpenGL is fine there.
+  frontEnd = if lib.elem "nvidia" osConfig.services.xserver.videoDrivers then "OpenGL" else "WebGpu";
+in
 {
   programs.wezterm = {
     enable = true;
@@ -7,7 +11,7 @@
     extraConfig = ''
       local config = wezterm.config_builder()
 
-      config.front_end = "WebGpu"
+      config.front_end = "${frontEnd}"
       config.enable_wayland = true
 
       config.font = wezterm.font_with_fallback({

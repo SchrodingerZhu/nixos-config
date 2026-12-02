@@ -37,7 +37,14 @@ let
       mkdir -p "$work"
       mountpoint -q "$work" || mount -t tmpfs -o mode=0700 tmpfs "$work"
       mkdir -p "$work/stick"
-      mount -t vfat -o ro "$key_device" "$work/stick"
+      # When the image is written directly to the stick, the live system runs
+      # from the whole device and a partition of it cannot be mounted
+      # directly; a loop device over the partition can.
+      mount_stick() {
+        mount -t vfat "$@" "$key_device" "$work/stick" 2>/dev/null \
+          || mount -t vfat -o loop "$@" "$key_device" "$work/stick"
+      }
+      mount_stick -o ro
       cp "$work/stick/$bundle" "$work/$bundle"
       umount "$work/stick"
 
@@ -75,7 +82,7 @@ let
 
       # Seal the passphrase to this TPM for the USB unlock at boot.
       if systemd-creds encrypt --with-key=tpm2 --name=zfs-key "$work/zfs.key" "$work/zfs-key.cred"; then
-        mount -t vfat "$key_device" "$work/stick"
+        mount_stick
         cp "$work/zfs-key.cred" "$work/stick/zfs-key-${target.config.networking.hostName}.cred"
         umount "$work/stick"
       else
