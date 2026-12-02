@@ -122,6 +122,11 @@ in
       for ds in ${lib.escapeShellArgs datasets}; do
         ${zfs} destroy "$ds@${snapName}" 2>/dev/null || true
         ${zfs} snapshot "$ds@${snapName}"
+        # Mount the snapshot here instead of leaving it to the automount of
+        # .zfs/snapshot, which fails with ELOOP on some kernel and ZFS pairs
+        # (spark: ZFS 2.4.4 on the NVIDIA 7.0 kernel).
+        mnt=$(${zfs} get -H -o value mountpoint "$ds")
+        ${pkgs.util-linux}/bin/mount -t zfs "$ds@${snapName}" "$mnt/.zfs/snapshot/${snapName}" 2>/dev/null || true
       done
     '';
     # Runs from postStop, i.e. also after a failed backup.
