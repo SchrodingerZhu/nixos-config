@@ -47,6 +47,11 @@
   hardware.dgx-spark.enable = true;
   services.dgx-dashboard.enable = lib.mkForce false;
 
+  # The module turns on the DNS server of the podman network. It cannot bind
+  # port 53 on the bridge, because the dnsmasq of vpn.nix listens on every
+  # interface, and then no container starts. The other hosts run without it.
+  virtualisation.podman.defaultNetwork.settings.dns_enabled = lib.mkForce false;
+
   # Prebuilt NVIDIA kernel and driver from the maintainer of the module.
   nix.settings = {
     extra-substituters = [ "https://graham33.cachix.org" ];
