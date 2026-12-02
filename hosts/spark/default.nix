@@ -1,0 +1,62 @@
+# Host assembly for "spark" — Dell Pro Max with GB10 (NVIDIA DGX Spark platform).
+{ inputs, lib, ... }:
+{
+  imports = [
+    ./hardware.nix
+    ./disko.nix
+    inputs.disko.nixosModules.disko
+    inputs.impermanence.nixosModules.impermanence
+    inputs.dgx-spark.nixosModules.dgx-spark
+
+    ../../modules/system/desktop.nix
+    ../../modules/system/users.nix
+    ../../modules/system/boot.nix
+    ../../modules/system/sched-ext.nix
+    ../../modules/system/zfs.nix
+    ../../modules/system/impermanence.nix
+    ../../modules/system/nix.nix
+    ../../modules/system/fonts.nix
+    ../../modules/system/hardening.nix
+    ../../modules/system/network.nix
+    ../../modules/system/sshd.nix
+    ../../modules/system/nix-ld.nix
+    ../../modules/system/cowrie.nix
+    ../../modules/system/zrepl.nix
+    ../../modules/system/backup-proton.nix
+    ../../modules/system/zfs-usb-unlock.nix
+    ../../modules/system/ddc.nix
+    ../../modules/system/ups-client.nix
+    ../../modules/system/sccache.nix
+    ../../modules/system/vpn.nix
+    ../../modules/system/embedded-dev.nix
+    ../../modules/system/packages.nix
+    ../../modules/system/claude-desktop.nix
+    ../../modules/system/guest.nix
+    ../../modules/system/agentic-writing.nix
+  ];
+
+  # --- Identity / locale / time ---
+  networking.hostName = "spark";
+  networking.hostId = "f08e87d5"; # ZFS pool owner id for THIS machine (do not reuse)
+  time.timeZone = "America/New_York"; # stationary host
+
+  # NVIDIA kernel (4K pages, as DGX OS ships it), open driver, container
+  # toolkit and fwupd come from the module. The driver stays on its default
+  # memory mode (CDMM).
+  hardware.dgx-spark = {
+    enable = true;
+    fanControl = {
+      enable = true;
+      curve.enable = true;
+    };
+  };
+  services.dgx-dashboard.enable = lib.mkForce false;
+
+  # Prebuilt NVIDIA kernel and driver from the maintainer of the module.
+  nix.settings = {
+    extra-substituters = [ "https://graham33.cachix.org" ];
+    extra-trusted-public-keys = [ "graham33.cachix.org-1:DqH72VpwSrACa3+L9eqh4bixjWx9IQUaxQtRh4gtkX8=" ];
+  };
+
+  system.stateVersion = "26.11";
+}

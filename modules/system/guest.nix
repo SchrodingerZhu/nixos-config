@@ -18,6 +18,7 @@
 {
   users.users.guest = {
     isNormalUser = true;
+    uid = 1001;
     description = "Guest";
     homeMode = "700";
     shell = pkgs.fish;

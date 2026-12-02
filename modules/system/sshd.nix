@@ -32,10 +32,31 @@
     ];
   };
 
-  # Authorized public key(s) for inbound login. This is the ed25519 key already
-  # present on the workstation (~/.ssh/id_ed25519.pub); append more lines here
-  # for other client machines/keys.
+  # Host keys of the cluster, so the first connection between hosts needs no
+  # confirmation. Add a host here before its first boot.
+  programs.ssh.knownHosts =
+    let
+      names = host: addresses: map (address: "[${address}]:5678") ([ host ] ++ addresses);
+    in
+    {
+      schrodingerzy = {
+        hostNames = names "schrodingerzy" [ "workstation" "192.168.0.92" "10.77.0.1" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4o9BfOc7Tu5TCLX3x3RD25cNajeQ0b3BHXxY+v7iFv";
+      };
+      manifold = {
+        hostNames = names "manifold" [ "192.168.0.60" "10.77.0.2" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQwXIg1eRjWUsKyXdlVAY810P3vMM3w5it8UuWfJtnq";
+      };
+      spark = {
+        hostNames = names "spark" [ "192.168.0.58" "10.77.0.3" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+DPapEBv7nKci1mx6TTdTiKNjxA0BlFJ62J37sobhE";
+      };
+    };
+
+  # Authorized public keys for inbound login: the user key of each host that
+  # logs in to the others.
   users.users.schrodingerzy.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy"
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy" # workstation
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIDF4+9qadJwjUNrlSRwF9mJeXyTDzSaMRygWvRQZH6ge schrodingerzy@manifold"
   ];
 }

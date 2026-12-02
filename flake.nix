@@ -56,6 +56,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # NVIDIA DGX Spark hardware support (NVIDIA kernel, driver, fan control).
+    # Only its module is used; it builds against the host nixpkgs.
+    dgx-spark = {
+      url = "github:graham33/nixos-dgx-spark";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # Zen Browser (community flake), Twilight channel.
     zen-browser = {
       url = "github:0xc000022070/zen-browser-flake";
@@ -81,6 +88,25 @@
           specialArgs = { inherit inputs; };
           modules = [ ./hosts/laptop/default.nix ];
         };
+
+        # Spark: Dell Pro Max with GB10 (NVIDIA DGX Spark platform), aarch64.
+        spark = nixpkgs.lib.nixosSystem {
+          system = "aarch64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [ ./hosts/spark/default.nix ];
+        };
+
+        # Installer image for spark (see hosts/spark/installer.nix).
+        spark-installer = nixpkgs.lib.nixosSystem {
+          specialArgs = {
+            inherit inputs;
+            target = self.nixosConfigurations.spark;
+          };
+          modules = [ ./hosts/spark/installer.nix ];
+        };
       };
+
+      packages.aarch64-linux.spark-installer =
+        self.nixosConfigurations.spark-installer.config.system.build.isoImage;
     };
 }

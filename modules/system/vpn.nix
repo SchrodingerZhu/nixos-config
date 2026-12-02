@@ -35,35 +35,45 @@ let
   address = "10.2.0.2/32"; # identical in every Proton config (per-key, not per-device)
   protonDns = "10.2.0.1";
 
-  # Per-host peers: each machine has its OWN Proton device certs — never share
-  # a cert across machines (one WG pubkey = one server-side peer tracking a
-  # single roaming endpoint; two clients on the same key repoint it with every
-  # keepalive and starve each other of return traffic).
-  #   workstation: default US-CA p2p       + sc CH-US (79.135.104.68)
-  #   manifold:    default US-NJ "mobile"  + sc CH-US#3 "mobile-sc"
-  isManifold = config.networking.hostName == "manifold";
-  protonPeer =
-    if isManifold then
-      {
-        publicKey = "6Ct2qC5B3ayxBtkV2y6ScFzYcLD/6fLmtMmHPCJTAVU="; # US-NJ#63
-        endpoint = "163.5.171.29:51820";
-      }
-    else
-      {
+  # Per-host peers, keyed by networking.hostName: each machine has its OWN
+  # Proton device certs — never share a cert across machines (one WG pubkey =
+  # one server-side peer tracking a single roaming endpoint; two clients on the
+  # same key repoint it with every keepalive and starve each other of return
+  # traffic).
+  hostPeers = {
+    schrodingerzy = {
+      default = {
         publicKey = "JtPZzImfe+HtDLTEPxsHLbOusQJfOwLyOYjNixNY0k8="; # US-CA p2p
         endpoint = "79.127.185.251:51820";
       };
-  scPeer =
-    if isManifold then
-      {
-        publicKey = "znjz1X8oDeciB6/JHNvbOQxIkBPvA9gP5dIXpesm+Fc="; # CH-US#3
-        endpoint = "79.135.104.22:51820";
-      }
-    else
-      {
+      secureCore = {
         publicKey = "lHEn/qdFKAZZjGWD3gAN1QBxuEZly7pSqaqRQRIW2hI="; # CH-US
         endpoint = "79.135.104.68:51820";
       };
+    };
+    manifold = {
+      default = {
+        publicKey = "6Ct2qC5B3ayxBtkV2y6ScFzYcLD/6fLmtMmHPCJTAVU="; # US-NJ#63 "mobile"
+        endpoint = "163.5.171.29:51820";
+      };
+      secureCore = {
+        publicKey = "znjz1X8oDeciB6/JHNvbOQxIkBPvA9gP5dIXpesm+Fc="; # CH-US#3 "mobile-sc"
+        endpoint = "79.135.104.22:51820";
+      };
+    };
+    spark = {
+      default = {
+        publicKey = "6Ct2qC5B3ayxBtkV2y6ScFzYcLD/6fLmtMmHPCJTAVU="; # US-NJ#63
+        endpoint = "163.5.171.29:51820";
+      };
+      secureCore = {
+        publicKey = "7Iw04uu95YjDjwE6UlDWZejISeJBK1imqFXDeQInzQ0="; # CH-US#21
+        endpoint = "62.169.136.126:51820";
+      };
+    };
+  };
+  protonPeer = hostPeers.${config.networking.hostName}.default;
+  scPeer = hostPeers.${config.networking.hostName}.secureCore;
 
   # We do NOT let wg-quick auto-install its full-tunnel ip-rules: it picks
   # non-deterministic priorities (seen at 0 and at 2/3 across boots) and orders

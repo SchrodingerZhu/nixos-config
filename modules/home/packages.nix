@@ -53,7 +53,8 @@ in
 {
   # GUI apps are per-user; CLI/TUI tools are system-wide
   # (modules/system/packages.nix) so the guest account gets them too.
-  home.packages = with pkgs; [
+  # Some of these have no aarch64 build (spark); keep what the platform has.
+  home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) (with pkgs; [
     chatgpt # ChatGPT desktop client (Linux build from llm-agents.nix).
     claude-desktop # Claude desktop client (llm-agents.nix); Cowork deps in modules/system/claude-desktop.nix.
     vscode # Insiders isn't packaged in nixpkgs; using stable.
@@ -76,5 +77,5 @@ in
     cosmic-reader
     loupe # GNOME image viewer; Noctua is not packaged in our nixpkgs pin.
     cosmic-monitor
-  ];
+  ]);
 }
