@@ -18,6 +18,16 @@
           prev.google-colab-cli
         else
           local;
+
+      # ML-DSA 44 + Ed25519 keys for the SSH agent: upstream pull request 13522
+      # at commit 4948f512, planned for 2.8.1. Remove this override when nixpkgs
+      # has a release with the change; the patch then fails to apply.
+      # OpenSSH in the check inputs makes the SSH agent tests run, which check
+      # the generated keys against ssh-keygen.
+      keepassxc = prev.keepassxc.overrideAttrs (old: {
+        patches = old.patches ++ [ ../../packages/keepassxc-mldsa44-ed25519.patch ];
+        nativeCheckInputs = (old.nativeCheckInputs or [ ]) ++ [ final.openssh ];
+      });
     })
   ];
 
