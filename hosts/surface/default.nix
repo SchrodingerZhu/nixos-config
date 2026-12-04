@@ -3,6 +3,7 @@
 {
   imports = [
     ./hardware.nix
+    ./audio.nix
     ./disko.nix
     inputs.disko.nixosModules.disko
     inputs.impermanence.nixosModules.impermanence

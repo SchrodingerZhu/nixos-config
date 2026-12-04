@@ -29,6 +29,9 @@ in
     # The firmware announces a TPM that Linux has no driver for; without this
     # systemd waits for the device.
     "systemd.mask=tpm2.target"
+    # The firmware also offers the deep sleep state (suspend to RAM), and the
+    # kernel then prefers it, but the machine does not wake from it.
+    "mem_sleep_default=s2idle"
   ];
   # zfs-usb-unlock.nix turns this on for the hosts with a TPM.
   boot.initrd.systemd.tpm2.enable = lib.mkForce false;
