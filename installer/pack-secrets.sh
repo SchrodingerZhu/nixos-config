@@ -32,7 +32,6 @@ user=schrodingerzy
 stage=$(mktemp -d)
 trap 'rm -rf "$stage"' EXIT
 mkdir -p "$stage/persist/secrets" "$stage/persist/etc/NetworkManager/system-connections"
-chmod 700 "$stage/persist/secrets"
 
 # Secrets shared by every host.
 (
@@ -61,6 +60,10 @@ chmod 600 "$staged_profile"
 # The files that only the new host has.
 cp -a "$host_only/persist/." "$stage/persist/"
 chown -R root:root "$stage/persist"
+# The directory modes must not come from the host-only directory: the
+# installed system gives /etc the mode of /persist/etc.
+find "$stage/persist" -type d -exec chmod 755 {} +
+chmod 700 "$stage/persist/etc/ssh" "$stage/persist/secrets/agentic-writing"
 
 # The config repository, with its history.
 git -C "$repo" bundle create --quiet "$stage/persist/etc/nixos.bundle" --all

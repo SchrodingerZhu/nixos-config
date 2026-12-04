@@ -49,7 +49,13 @@ in
 
   # Stage 1 must show the passphrase prompt and take the answer from the Type
   # Cover or from the USB stick:
-  #   * display: the GPU and display driver with its clocks, PHY and panel;
+  #   * display: the picture that the firmware set up (simpledrm). The Linux
+  #     display driver is complete only with the drivers of stage 2, and its
+  #     panel driver alone turns the firmware's picture off, so stage 1 has
+  #     neither. It has the two clock controllers: the kernel stops waiting
+  #     for missing drivers some seconds after the last driver load, and that
+  #     time ends at the passphrase prompt. A GPU that then starts before its
+  #     clock controller fails, and the display driver fails with it;
   #   * Type Cover: the Surface embedded controller (SAM) and its HID drivers;
   #   * USB-C: the PHYs of the two ports.
   # The audio DSP holds the USB-C port controller. Its driver (qcom_q6v5_pas)
@@ -60,9 +66,6 @@ in
   boot.initrd.kernelModules = [
     "gpucc_x1e80100"
     "dispcc_x1e80100"
-    "phy_qcom_edp"
-    "panel_samsung_atna33xc20"
-    "msm"
     "surface_aggregator"
     "surface_aggregator_registry"
     "surface_aggregator_hub"
@@ -79,13 +82,6 @@ in
     "phy_snps_eusb2"
     "phy_qcom_eusb2_repeater"
     "uas"
-  ];
-  # The initrd builder does not find these files by itself: the device tree
-  # names the first one, and the GPU driver selects the other two by chip.
-  boot.initrd.extraFirmwarePaths = [
-    "qcom/x1e80100/microsoft/qcdxkmsuc8380.mbn"
-    "qcom/gen70500_sqe.fw"
-    "qcom/gen70500_gmu.bin"
   ];
 
   # The embedded controller and the DSP both report the battery. Keep the
