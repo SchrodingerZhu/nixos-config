@@ -1,10 +1,13 @@
 #!/usr/bin/env bash
-# Run the spark installer image in a QEMU/KVM virtual machine on an aarch64
-# host: an empty NVMe disk, a small USB disk with the ZFSKEY partition, and a
-# software TPM. The GPU is absent.
+# Run an installer image in a QEMU/KVM virtual machine on an aarch64 host: an
+# empty NVMe disk, a small USB disk with the ZFSKEY partition, and a software
+# TPM. The hardware of the real host is absent.
 #
-# Usage: vm-test.sh <work-dir> install <installer.iso> <secrets.tar.gpg>
+# Usage: vm-test.sh <work-dir> install <installer image> <host>-secrets.tar.gpg
 #        vm-test.sh <work-dir> boot
+#
+# The installer image is an ISO (*.iso) or a raw disk image; the test uses a
+# copy of a disk image, because the live system writes to it.
 #
 # Needs qemu, swtpm, dosfstools and mtools in PATH, and AAVMF (the UEFI
 # firmware for aarch64) in $AAVMF.
@@ -20,19 +23,23 @@ cd "$work"
 
 media=()
 if [ "$mode" = install ]; then
-  iso=$3
+  image=$3
   secrets=$4
-  rm -f disk.qcow2 vars.fd key.img
+  rm -f disk.qcow2 vars.fd key.img installer.img
   rm -rf tpm
   qemu-img create -q -f qcow2 disk.qcow2 400G
   install -m 644 "$AAVMF/AAVMF_VARS.fd" vars.fd
   truncate -s 64M key.img
   mkfs.vfat -n ZFSKEY key.img >/dev/null
-  mcopy -i key.img "$secrets" ::spark-secrets.tar.gpg
-  media=(
-    -drive "if=none,id=iso,format=raw,readonly=on,file=$iso"
-    -device usb-storage,drive=iso,bootindex=0
-  )
+  mcopy -i key.img "$secrets" "::$(basename "$secrets")"
+  if [[ $image == *.iso ]]; then
+    media=(-drive "if=none,id=installer,format=raw,readonly=on,file=$image")
+  else
+    cp --sparse=always "$image" installer.img
+    chmod u+w installer.img
+    media=(-drive if=none,id=installer,format=raw,file=installer.img)
+  fi
+  media+=(-device usb-storage,drive=installer,bootindex=0)
 fi
 
 mkdir -p tpm
@@ -43,7 +50,7 @@ exec qemu-system-aarch64 \
   -drive "if=pflash,format=raw,readonly=on,file=$AAVMF/AAVMF_CODE.fd" \
   -drive if=pflash,format=raw,file=vars.fd \
   -drive if=none,id=disk,format=qcow2,file=disk.qcow2,discard=unmap \
-  -device nvme,drive=disk,serial=spark-test,bootindex=1 \
+  -device nvme,drive=disk,serial=install-test,bootindex=1 \
   -device qemu-xhci \
   "${media[@]}" \
   -drive if=none,id=key,format=raw,file=key.img \

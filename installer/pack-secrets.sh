@@ -1,22 +1,28 @@
 #!/usr/bin/env bash
-# Make spark-secrets.tar.gpg for the spark installer (hosts/spark/installer.nix).
+# Make <host>-secrets.tar.gpg for the installer of a host (installer/module.nix).
 # Run as root on a cluster host that has /persist/secrets.
 #
-# Usage: pack-secrets.sh <spark-only-dir> <wifi-ssid> <output-file>
+# Usage: pack-secrets.sh <host> <host-only-dir> <wifi-ssid> <output-file> [wifi-address]
 #
-# <spark-only-dir> holds the files that only spark has, in their final layout:
+# <host-only-dir> holds the files that only the new host has, in their final
+# layout:
 #   persist/etc/ssh/ssh_host_ed25519_key{,.pub}
 #   persist/secrets/agentic-writing/wg.key
 #   persist/secrets/proton.key, persist/secrets/proton-sc.key
 #   home/schrodingerzy/.config/Yubico/u2f_keys   (optional; made with
-#     pamu2fcfg -o pam://spark -i pam://spark)
-# The passphrase you type here is the ZFS passphrase of spark: the installer
+#     pamu2fcfg -o pam://<host> -i pam://<host>)
+# [wifi-address] is the hardware address that the Wi-Fi profile uses. Give it
+# for a host whose Wi-Fi chip has no address of its own under Linux; such a
+# chip gets a new random address at each start.
+# The passphrase you type here is the ZFS passphrase of the host: the installer
 # asks for it once and uses it for both.
 set -euo pipefail
 
-spark_only=$1
-ssid=$2
-output=$3
+host=$1
+host_only=$2
+ssid=$3
+output=$4
+wifi_address=${5:-}
 secrets=/persist/secrets
 repo=/persist/etc/nixos
 user=schrodingerzy
@@ -38,19 +44,22 @@ chmod 700 "$stage/persist/secrets"
     agentic-writing/cluster.token agentic-writing/hf.token \
     "$stage/persist/secrets/"
 )
-# rclone keeps session tokens in its config; spark must do its own login.
+# rclone keeps session tokens in its config; the host must do its own login.
 grep -v '^client_' "$secrets/rclone.conf" > "$stage/persist/secrets/rclone.conf"
 chmod 600 "$stage/persist/secrets/rclone.conf"
 
 # Wi-Fi profile, without the bindings to this host's adapter.
 profile=$(grep -l "^ssid=$ssid\$" /persist/etc/NetworkManager/system-connections/*.nmconnection | head -n 1)
 [ -n "$profile" ] || { echo "No Wi-Fi profile for $ssid."; exit 1; }
-grep -vE '^(uuid|interface-name|mac-address|timestamp)=' "$profile" \
-  > "$stage/persist/etc/NetworkManager/system-connections/$ssid.nmconnection"
-chmod 600 "$stage/persist/etc/NetworkManager/system-connections/$ssid.nmconnection"
+staged_profile="$stage/persist/etc/NetworkManager/system-connections/$ssid.nmconnection"
+grep -vE '^(uuid|interface-name|mac-address|cloned-mac-address|timestamp)=' "$profile" > "$staged_profile"
+if [ -n "$wifi_address" ]; then
+  sed -i "/^\\[wifi\\]\$/a cloned-mac-address=$wifi_address" "$staged_profile"
+fi
+chmod 600 "$staged_profile"
 
-# The files that only spark has.
-cp -a "$spark_only/persist/." "$stage/persist/"
+# The files that only the new host has.
+cp -a "$host_only/persist/." "$stage/persist/"
 chown -R root:root "$stage/persist"
 
 # The config repository, with its history.
@@ -58,15 +67,15 @@ git -C "$repo" bundle create --quiet "$stage/persist/etc/nixos.bundle" --all
 git -C "$repo" remote get-url origin > "$stage/persist/etc/nixos.origin"
 
 # Files for the home dataset (the security key registration for sudo).
-if [ -d "$spark_only/home" ]; then
-  cp -a "$spark_only/home" "$stage/home"
+if [ -d "$host_only/home" ]; then
+  cp -a "$host_only/home" "$stage/home"
   chown root:root "$stage/home"
   chown -R "$(id -u "$user"):$(id -g "$user")" "$stage/home/$user"
   chmod 700 "$stage/home/$user"
 fi
 
 while true; do
-  passphrase=$(systemd-ask-password --timeout=0 "ZFS passphrase for spark:")
+  passphrase=$(systemd-ask-password --timeout=0 "ZFS passphrase for $host:")
   again=$(systemd-ask-password --timeout=0 "Type it again:")
   [ "$passphrase" = "$again" ] && [ -n "$passphrase" ] && break
   echo "The two entries differ. Try again."

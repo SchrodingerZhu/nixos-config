@@ -43,6 +43,12 @@ let
         memoryBudget = "96GiB";
       };
     };
+    groupoid = {
+      name = "groupoid";
+      address = "10.77.0.4";
+      lanAddress = "192.168.0.4";
+      publicKey = "czqsIHcuVNo5fbZb6igfyguTRnLyLNlG3chHrXaD9n8=";
+    };
   };
   server = nodes.schrodingerzy;
   self = nodes.${config.networking.hostName};

@@ -71,6 +71,16 @@ let
         endpoint = "62.169.136.126:51820";
       };
     };
+    groupoid = {
+      default = {
+        publicKey = "SFTsK4V1FAmlM22ZkG3jTKddg/8Sj4HjdNePnJo1BSw="; # US-NY#870
+        endpoint = "149.88.21.118:51820";
+      };
+      secureCore = {
+        publicKey = "+RKh5rGk9iaI9TwKqCO2iAtDTG6b+NBgwJijaOALNlQ="; # IS-US#13
+        endpoint = "185.159.158.212:51820";
+      };
+    };
   };
   protonPeer = hostPeers.${config.networking.hostName}.default;
   scPeer = hostPeers.${config.networking.hostName}.secureCore;

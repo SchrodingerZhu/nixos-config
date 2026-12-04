@@ -51,6 +51,10 @@
         hostNames = names "spark" [ "192.168.0.58" "10.77.0.3" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+DPapEBv7nKci1mx6TTdTiKNjxA0BlFJ62J37sobhE";
       };
+      groupoid = {
+        hostNames = names "groupoid" [ "192.168.0.4" "10.77.0.4" ];
+        publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINfYPywY5zSs0qqiP4XWsyWnmG4WbzSqkbbkgfeBw5xS";
+      };
     };
 
   # Authorized public keys for inbound login: the user key of each host that

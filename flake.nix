@@ -96,6 +96,13 @@
           modules = [ ./hosts/spark/default.nix ];
         };
 
+        # Groupoid: Microsoft Surface Pro 11 (Snapdragon X Elite), aarch64.
+        groupoid = nixpkgs.lib.nixosSystem {
+          system = "aarch64-linux";
+          specialArgs = { inherit inputs; };
+          modules = [ ./hosts/surface/default.nix ];
+        };
+
         # Installer image for spark (see hosts/spark/installer.nix).
         spark-installer = nixpkgs.lib.nixosSystem {
           specialArgs = {
@@ -104,9 +111,20 @@
           };
           modules = [ ./hosts/spark/installer.nix ];
         };
+
+        # Installer image for groupoid (see hosts/surface/installer.nix).
+        groupoid-installer = nixpkgs.lib.nixosSystem {
+          specialArgs = {
+            inherit inputs;
+            target = self.nixosConfigurations.groupoid;
+          };
+          modules = [ ./hosts/surface/installer.nix ];
+        };
       };
 
-      packages.aarch64-linux.spark-installer =
-        self.nixosConfigurations.spark-installer.config.system.build.isoImage;
+      packages.aarch64-linux = {
+        spark-installer = self.nixosConfigurations.spark-installer.config.system.build.isoImage;
+        groupoid-installer = self.nixosConfigurations.groupoid-installer.config.system.build.image;
+      };
     };
 }

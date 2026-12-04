@@ -1,10 +1,8 @@
-# Laptop-only bits for the ROG Flow Z13 (Strix Halo).
+# Laptop-only bits for the ROG Flow Z13 (Strix Halo). The settings that every
+# battery-powered host shares are in mobile.nix.
 #   * asusctl + supergfxctl (ROG platform daemons: fan curves, per-key RGB,
 #     charge threshold, gfx-mode; supergfxctl is a no-op on this iGPU-only
 #     model but harmless -- kept so `asusctl` sees the whole service group).
-#   * power-profiles-daemon (PPD) as the battery/performance policy daemon.
-#     Integrates with the xdg portal so GNOME/DMS toggles Just Work; conflicts
-#     with tuned/TLP so those must NOT be enabled at the same time.
 #   * iio-sensor-proxy: accelerometer + ambient-light sensor D-Bus service.
 #     iwlwifi/GNOME/niri consume it for auto-rotate + auto-brightness. The Z13
 #     is a detachable tablet so the accelerometer matters.
@@ -67,22 +65,8 @@ in
   services.asusd.enable = true;
   services.supergfxd.enable = true;
 
-  # --- Battery / performance policy ----------------------------------------
-  services.power-profiles-daemon.enable = true;
-
-  # UPower: battery stats over D-Bus. PPD only does perf profiles; DMS's
-  # battery widget needs the UPower daemon to see the battery at all.
-  services.upower.enable = true;
-
   # --- Sensors: accelerometer (auto-rotate) + ALS (auto-brightness) --------
   hardware.sensor.iio.enable = true;
-
-  # --- Backlight: let logind ignore the power button in tablet mode --------
-  # Keep default lid behavior (suspend) since the Z13 tablet has a real hinge.
-  services.logind.settings.Login = {
-    HandleLidSwitch = "suspend";
-    HandleLidSwitchExternalPower = "ignore"; # docked -> don't sleep
-  };
 
   # --- Fingerprint reader (libfprint) --------------------------------------
   # PAM control = "sufficient": fingerprint OR password OR U2F all valid.
@@ -98,8 +82,6 @@ in
   environment.systemPackages = with pkgs; [
     asusctl # `asusctl profile`, `asusctl fan-curve`, ...
     supergfxctl # `supergfxctl -g` (integrated-only here but harmless)
-    powertop # `sudo powertop` for one-shot tunables + reporting
-    brightnessctl # backlight control from niri keybinds
   ];
 
   # --- Firmware updater ----------------------------------------------------

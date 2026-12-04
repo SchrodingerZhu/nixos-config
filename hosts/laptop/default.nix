@@ -25,6 +25,7 @@
     ../../modules/system/zrepl.nix
     ../../modules/system/backup-proton.nix
     ../../modules/system/laptop.nix
+    ../../modules/system/mobile.nix
     ../../modules/system/zfs-usb-unlock.nix
     ../../modules/system/ddc.nix
     ../../modules/system/ups-client.nix
