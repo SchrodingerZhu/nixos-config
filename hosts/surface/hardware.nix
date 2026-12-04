@@ -38,12 +38,16 @@ in
 
   boot.kernelPatches = [
     {
-      # The rfkill input of the Wi-Fi chip always reads "radio off" on this
-      # board. In mainline from 7.4; remove this patch then.
-      name = "ath12k-skip-rfkill-on-surface";
-      patch = pkgs.fetchpatch {
-        url = "https://github.com/torvalds/linux/commit/5949d1910f13c20f6ebcd26eec9e0c02cb4951aa.patch";
-        hash = "sha256-7P1IhNiUZu1eaMf4wtTQ9Wj52oLVo8Si7tnmvv8ojO4=";
+      # The patch queue of the linux-sp11 project for this model: touchscreen
+      # and pen, performance profile, and fixes for sound, USB-C and the
+      # Wi-Fi rfkill input. Most of it is under review for mainline; the file
+      # names its source. It is for the kernel version of the nixpkgs pin, so
+      # check it with every kernel update and drop what mainline has.
+      name = "surface-pro-11";
+      patch = ../../packages/linux-surface-pro-11.patch;
+      structuredExtraConfig = with lib.kernel; {
+        SPI_HID = module;
+        SPI_HID_OF = module;
       };
     }
   ];

@@ -50,5 +50,9 @@
   # systemd-boot always installs.
   boot.loader.efi.canTouchEfiVariables = lib.mkForce false;
 
+  # Touchscreen and pen: the digitizer sends raw data, and this service turns
+  # it into touch and pen events.
+  services.iptsd.enable = true;
+
   system.stateVersion = "26.11";
 }
