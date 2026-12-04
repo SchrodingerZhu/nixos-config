@@ -1,5 +1,11 @@
 # Host assembly for "spark" — Dell Pro Max with GB10 (NVIDIA DGX Spark platform).
-{ inputs, lib, ... }:
+{
+  inputs,
+  config,
+  lib,
+  pkgs,
+  ...
+}:
 {
   imports = [
     ./hardware.nix
@@ -51,6 +57,17 @@
   # port 53 on the bridge, because the dnsmasq of vpn.nix listens on every
   # interface, and then no container starts. The other hosts run without it.
   virtualisation.podman.defaultNetwork.settings.dns_enabled = lib.mkForce false;
+
+  # ARM SIMD for ZFS: see packages/zfs-arm64-simd. The same patches go on the
+  # user-space package and on the module for the NVIDIA kernel.
+  boot.zfs.package = pkgs.zfs.overrideAttrs (old: {
+    patches = (old.patches or [ ]) ++ import ../../packages/zfs-arm64-simd;
+  });
+  boot.zfs.modulePackage =
+    config.boot.kernelPackages.${config.boot.zfs.package.kernelModuleAttribute}.overrideAttrs
+      (old: {
+        patches = (old.patches or [ ]) ++ import ../../packages/zfs-arm64-simd;
+      });
 
   # ZFS 2.4.4 on this kernel cannot open .zfs/snapshot directories (ELOOP).
   backupProton.mountSnapshots = true;
