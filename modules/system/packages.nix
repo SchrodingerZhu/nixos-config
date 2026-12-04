@@ -19,6 +19,20 @@
         else
           local;
 
+      # Antigravity has a new release every few days. The local package files
+      # are the nixpkgs ones, set to the latest upstream version; nixpkgs takes
+      # over again when its version is the same or newer.
+      antigravity-cli =
+        let
+          local = final.callPackage ../../packages/antigravity-cli/package.nix { };
+        in
+        if lib.versionAtLeast prev.antigravity-cli.version local.version then prev.antigravity-cli else local;
+      antigravity-hub =
+        let
+          local = final.callPackage ../../packages/antigravity-hub/package.nix { };
+        in
+        if lib.versionAtLeast prev.antigravity-hub.version local.version then prev.antigravity-hub else local;
+
       # ML-DSA 44 + Ed25519 keys for the SSH agent: upstream pull request 13522
       # at commit 4948f512, planned for 2.8.1. Remove this override when nixpkgs
       # has a release with the change; the patch then fails to apply.

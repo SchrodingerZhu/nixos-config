@@ -40,15 +40,20 @@ let
   # Electron picks its secret store from XDG_CURRENT_DESKTOP and doesn't know
   # niri, so it would fall back to plaintext storage. Point it at the Secret
   # Service, which KeePassXC provides (modules/home/keepassxc.nix).
-  claude-desktop = pkgs.symlinkJoin {
-    name = "claude-desktop";
-    paths = [ pkgs.claude-desktop ];
-    nativeBuildInputs = [ pkgs.makeWrapper ];
-    postBuild = ''
-      wrapProgram $out/bin/claude-desktop \
-        --add-flags "--password-store=gnome-libsecret"
-    '';
-  };
+  withSecretService =
+    pkg:
+    pkgs.symlinkJoin {
+      name = pkg.pname;
+      paths = [ pkg ];
+      nativeBuildInputs = [ pkgs.makeWrapper ];
+      postBuild = ''
+        wrapProgram $out/bin/${pkg.meta.mainProgram} \
+          --add-flags "--password-store=gnome-libsecret"
+      '';
+      inherit (pkg) meta;
+    };
+  claude-desktop = withSecretService pkgs.claude-desktop;
+  antigravity-hub = withSecretService pkgs.antigravity-hub;
 in
 {
   # GUI apps are per-user; CLI/TUI tools are system-wide
@@ -57,6 +62,7 @@ in
   home.packages = lib.filter (lib.meta.availableOn pkgs.stdenv.hostPlatform) (with pkgs; [
     chatgpt # ChatGPT desktop client (Linux build from llm-agents.nix).
     claude-desktop # Claude desktop client (llm-agents.nix); Cowork deps in modules/system/claude-desktop.nix.
+    antigravity-hub # Google Antigravity desktop app; the `agy` CLI is in modules/system/packages.nix.
     vscode # Insiders isn't packaged in nixpkgs; using stable.
     obs-studio # screen capture via the gnome ScreenCast portal (see xdg.portal)
     (maybeDirect taterclient-ddnet "TaterClient-DDNet") # DDNet -- DIRECT under VPN (UDP breaks tunnelled)
