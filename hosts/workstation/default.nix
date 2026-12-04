@@ -65,6 +65,11 @@
   # library lives in ~/.local/share/Steam (safe/home dataset) -> persists.
   programs.steam.enable = true;
 
+  # The guest account takes the user keys of manifold on this host only; the
+  # other hosts give it no remote login. The keys in /home/guest/.ssh are not
+  # managed here.
+  users.users.guest.openssh.authorizedKeys.keys = import ../../modules/system/manifold-user-keys.nix;
+
   # Track nixos-unstable. stateVersion pinned to the install-time release.
   system.stateVersion = "25.11";
 }
