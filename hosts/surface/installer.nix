@@ -52,7 +52,10 @@ in
     "/nix/.ro-store" = {
       device = "/dev/disk/by-partlabel/installer-store";
       fsType = "squashfs";
-      options = [ "threads=multi" ];
+      options = [
+        "threads=multi"
+        "x-systemd.device-timeout=5min"
+      ];
       neededForBoot = true;
     };
     "/nix/.rw-store" = {
@@ -67,6 +70,15 @@ in
     };
   };
   boot.initrd.availableKernelModules = [ "overlay" ];
+
+  # The store is on the stick, so the USB-C port must stay as the firmware set
+  # it for the whole session: the DSPs do not start in the live system (see
+  # hardware.nix).
+  boot.blacklistedKernelModules = [ "qcom_q6v5_pas" ];
+
+  # A root shell when stage 1 fails; this is the only way to read the log on
+  # a machine without a serial console.
+  boot.initrd.systemd.emergencyAccess = true;
 
   # Nix must know the store paths of the image before it can copy the system
   # to the disk.

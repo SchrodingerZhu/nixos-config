@@ -51,7 +51,12 @@ in
   # Cover or from the USB stick:
   #   * display: the GPU and display driver with its clocks, PHY and panel;
   #   * Type Cover: the Surface embedded controller (SAM) and its HID drivers;
-  #   * USB-C: the port controller is in the audio DSP, so the DSP must start.
+  #   * USB-C: the PHYs of the two ports.
+  # The audio DSP holds the USB-C port controller. Its driver (qcom_q6v5_pas)
+  # and its firmware are not in stage 1: when the DSP starts, it resets the
+  # ports, and the ports work again only when the complete port controller
+  # stack of stage 2 runs. Without the DSP the ports stay as the firmware set
+  # them, and a stick that was present at power-on stays usable.
   boot.initrd.kernelModules = [
     "gpucc_x1e80100"
     "dispcc_x1e80100"
@@ -68,12 +73,6 @@ in
     "nvme"
     "phy_qcom_qmp_pcie"
     "i2c_qcom_geni"
-    "qcom_q6v5_pas"
-    "qcom_pd_mapper"
-    "qrtr"
-    "pmic_glink"
-    "pmic_glink_altmode"
-    "ucsi_glink"
     "ps883x"
     "phy_qcom_qmp_combo"
     "phy_qcom_qmp_usb"
@@ -82,11 +81,9 @@ in
     "uas"
   ];
   # The initrd builder does not find these files by itself: the device tree
-  # names the first three, and the GPU driver selects the last two by chip.
+  # names the first one, and the GPU driver selects the other two by chip.
   boot.initrd.extraFirmwarePaths = [
     "qcom/x1e80100/microsoft/qcdxkmsuc8380.mbn"
-    "qcom/x1e80100/microsoft/Denali/qcadsp8380.mbn"
-    "qcom/x1e80100/microsoft/Denali/adsp_dtb.mbn"
     "qcom/gen70500_sqe.fw"
     "qcom/gen70500_gmu.bin"
   ];

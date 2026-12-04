@@ -35,4 +35,15 @@ key=$(lsblk -lnpo NAME,PARTLABEL "$stick" | awk '$2 == "ZFSKEY" { print $1 }')
 mkfs.vfat -n ZFSKEY "$key" >/dev/null
 mcopy -i "$key" "$secrets" "::$(basename "$secrets")"
 sync
-echo "The stick is ready."
+blockdev --flushbufs "$stick"
+
+# Read the image back from the stick; the first megabyte has the partition
+# table, which is different on the stick.
+echo "Verifying..."
+size=$(stat -c %s "$image")
+cmp <(tail -c +1048577 "$image") <(tail -c +1048577 "$stick" | head -c $((size - 1048576)))
+sgdisk --verify "$stick" | tail -n 3
+
+# Stop the stick, so that it has written its cache before you remove it.
+echo 1 > "/sys/block/$(basename "$stick")/device/delete"
+echo "The stick is ready and stopped. You can remove it."
