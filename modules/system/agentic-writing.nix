@@ -13,18 +13,17 @@ let
   secrets = "/persist/secrets/agentic-writing";
   port = 51871;
 
-  # Keyed by networking.hostName. `name` is the node name in the cluster.
+  # Keyed by networking.hostName. `name` is the node name in the cluster; LAN
+  # endpoints resolve `name` via /etc/hosts (from /persist/secrets/hosts).
   nodes = {
     presheaf = {
       name = "presheaf";
       address = "10.77.0.1";
-      lanAddress = "192.168.0.92";
       publicKey = "B2e32VsPJbxFycEKpai9WAxImJYtVI6qrZGc+cfCUmc=";
     };
     manifold = {
       name = "manifold";
       address = "10.77.0.2";
-      lanAddress = "192.168.0.60";
       publicKey = "3+/Px36Y4tmyB0IDp9JkTbILQ/PXFADosJgRNM2M0gk=";
       # The iGPU can map ~65 GiB (TTM limit); leave headroom for the desktop.
       gpu = {
@@ -35,7 +34,6 @@ let
     spark = {
       name = "spark";
       address = "10.77.0.3";
-      lanAddress = "192.168.0.58";
       publicKey = "NbU7Nicu8KnDcovLZQj22LQqgP9NgAq0vtBKrMQPdSc=";
       # Unified memory (128 GB); leave headroom for the system.
       gpu = {
@@ -46,7 +44,6 @@ let
     groupoid = {
       name = "groupoid";
       address = "10.77.0.4";
-      lanAddress = "192.168.0.4";
       publicKey = "czqsIHcuVNo5fbZb6igfyguTRnLyLNlG3chHrXaD9n8=";
     };
   };
@@ -69,7 +66,7 @@ in
       peers = map
         (node: {
           inherit (node) name publicKey;
-          endpoint = "${node.lanAddress}:${toString port}";
+          endpoint = "${node.name}:${toString port}";
           allowedIPs = [ "${node.address}/32" ];
         })
         (lib.filter (node: node != self) (lib.attrValues nodes));

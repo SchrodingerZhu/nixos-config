@@ -107,8 +107,8 @@ let
     bind-interfaces
     # Poll the physical network's DNS, including changes when roaming.
     # Never use /etc/resolv.conf here: it points back to the VPN resolver.
+    # Reads /etc/hosts so novpn processes still resolve cluster hostnames locally.
     resolv-file=/run/NetworkManager/no-stub-resolv.conf
-    no-hosts
     cache-size=1000
     clear-on-reload
     pid-file=
@@ -316,6 +316,7 @@ in
       DynamicUser = true;
       Group = bypassGroup;
       ExecStart = "${pkgs.dnsmasq}/bin/dnsmasq --keep-in-foreground --conf-file=${directDnsConfig}";
+      ExecReload = "${pkgs.coreutils}/bin/kill -HUP $MAINPID";
       Restart = "on-failure";
       ProtectHome = true;
       ProtectSystem = "strict";

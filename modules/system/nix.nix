@@ -1,9 +1,9 @@
 # Shared Nix settings and LAN binary cache.
 { inputs, pkgs, ... }:
 let
-  # TLS trust is configured in sccache.nix.
-  # zstd keeps compression overhead low for LAN uploads.
-  nixCacheUrl = "s3://nix-cache?endpoint=192.168.0.92:9000&scheme=https&region=auto&compression=zstd";
+  # TLS trust is configured in sccache.nix (leaf SAN has DNS:workstation).
+  # Explicit https:// in endpoint avoids Nix parsing "workstation:" as a URI scheme.
+  nixCacheUrl = "s3://nix-cache?endpoint=https://workstation:9000&region=auto&compression=zstd";
   awsCreds = "/persist/secrets/sccache/aws-credentials";
 
   # Cache upload failures do not fail local builds.

@@ -10,7 +10,7 @@
 
   environment.variables = {
     SCCACHE_BUCKET = "sccache";
-    SCCACHE_ENDPOINT = "https://192.168.0.92:9000";
+    SCCACHE_ENDPOINT = "https://workstation:9000";
     SCCACHE_REGION = "auto";
     AWS_SHARED_CREDENTIALS_FILE = "/persist/secrets/sccache/aws-credentials";
     RUSTC_WRAPPER = "sccache";

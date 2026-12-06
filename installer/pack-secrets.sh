@@ -38,7 +38,7 @@ mkdir -p "$stage/persist/secrets" "$stage/persist/etc/NetworkManager/system-conn
   cd "$secrets"
   cp -a --parents \
     root.hash "$user.hash" guest.hash \
-    nut-remote.pass restic-password nix-cache-key.pem vpn-sc-domains.conf \
+    hosts nut-remote.pass restic-password nix-cache-key.pem vpn-sc-domains.conf \
     sccache/aws-credentials \
     agentic-writing/cluster.token agentic-writing/hf.token \
     "$stage/persist/secrets/"

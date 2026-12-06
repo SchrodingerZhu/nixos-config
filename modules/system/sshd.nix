@@ -50,27 +50,34 @@ in
   # client's list and keeps the other methods for servers elsewhere.
   programs.ssh.extraConfig = "KexAlgorithms ^${lib.concatStringsSep "," kexAlgorithms}";
 
+  # Cluster sshd listens on :5678 (:22 is Cowrie). Addresses resolve through
+  # /etc/hosts (from /persist/secrets/hosts), so no IPs appear here.
+  programs.ssh.hosts."presheaf workstation manifold spark groupoid" = {
+    order = 100;
+    Port = 5678;
+  };
+
   # Host keys of the cluster, so the first connection between hosts needs no
   # confirmation. Add a host here before its first boot.
   programs.ssh.knownHosts =
     let
-      names = host: addresses: map (address: "[${address}]:5678") ([ host ] ++ addresses);
+      portNames = map (host: "[${host}]:5678");
     in
     {
       presheaf = {
-        hostNames = names "presheaf" [ "workstation" "192.168.0.92" "10.77.0.1" ];
+        hostNames = portNames [ "presheaf" "workstation" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4o9BfOc7Tu5TCLX3x3RD25cNajeQ0b3BHXxY+v7iFv";
       };
       manifold = {
-        hostNames = names "manifold" [ "192.168.0.60" "10.77.0.2" ];
+        hostNames = portNames [ "manifold" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINQwXIg1eRjWUsKyXdlVAY810P3vMM3w5it8UuWfJtnq";
       };
       spark = {
-        hostNames = names "spark" [ "192.168.0.58" "10.77.0.3" ];
+        hostNames = portNames [ "spark" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG+DPapEBv7nKci1mx6TTdTiKNjxA0BlFJ62J37sobhE";
       };
       groupoid = {
-        hostNames = names "groupoid" [ "192.168.0.4" "10.77.0.4" ];
+        hostNames = portNames [ "groupoid" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAINfYPywY5zSs0qqiP4XWsyWnmG4WbzSqkbbkgfeBw5xS";
       };
     };
