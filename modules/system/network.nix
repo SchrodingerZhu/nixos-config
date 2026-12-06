@@ -47,17 +47,6 @@ in
 
   systemd.services.secret-hosts = {
     description = "Merge /persist/secrets/hosts into /etc/hosts";
-    unitConfig = {
-      DefaultDependencies = false;
-      RequiresMountsFor = [ "/persist" ];
-    };
-    after = [ "local-fs.target" ];
-    before = [
-      "sysinit.target"
-      "network-pre.target"
-      "nss-lookup.target"
-    ];
-    wantedBy = [ "sysinit.target" ];
     serviceConfig = {
       Type = "oneshot";
       ExecStart = updateHosts;
