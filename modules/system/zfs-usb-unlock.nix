@@ -29,10 +29,14 @@
 #   mount /dev/disk/by-label/ZFSKEY /mnt && cp /tmp/zfs-key.cred /mnt/zfs-key-$(hostname).cred
 { config, pkgs, ... }:
 {
-  # USB mass storage is autoloaded by udev (usbhid/uas/sd_mod/xhci_pci are
-  # already in hardware.nix); vfat + its codepages must be force-loaded since
-  # nothing modprobes them for a manual mount(2) in initrd.
-  boot.initrd.availableKernelModules = [ "usb_storage" ];
+  # USB mass storage (BOT and UAS) is autoloaded by udev; vfat and its
+  # codepages must be force-loaded because nothing modprobes them for a manual
+  # mount(2) in initrd.
+  boot.initrd.availableKernelModules = [
+    "usb_storage"
+    "uas"
+    "sd_mod"
+  ];
   boot.initrd.kernelModules = [
     "vfat"
     "nls_cp437"
