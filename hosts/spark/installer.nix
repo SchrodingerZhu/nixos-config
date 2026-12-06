@@ -7,6 +7,7 @@
     ../../installer/module.nix
     (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
     inputs.dgx-spark.nixosModules.dgx-spark
+    ./kernel.nix
   ];
 
   nixpkgs.hostPlatform = "aarch64-linux";

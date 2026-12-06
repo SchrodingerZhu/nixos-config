@@ -9,6 +9,7 @@
 {
   imports = [
     ./hardware.nix
+    ./kernel.nix
     ./disko.nix
     inputs.disko.nixosModules.disko
     inputs.impermanence.nixosModules.impermanence
@@ -58,18 +59,8 @@
   # interface, and then no container starts. The other hosts run without it.
   virtualisation.podman.defaultNetwork.settings.dns_enabled = lib.mkForce false;
 
-  # ARM SIMD for ZFS: see packages/zfs-arm64-simd. The same patches go on the
-  # user-space package and on the module for the NVIDIA kernel.
-  boot.zfs.package = pkgs.zfs.overrideAttrs (old: {
-    patches = (old.patches or [ ]) ++ import ../../packages/zfs-arm64-simd;
-  });
-  boot.zfs.modulePackage =
-    config.boot.kernelPackages.${config.boot.zfs.package.kernelModuleAttribute}.overrideAttrs
-      (old: {
-        patches = (old.patches or [ ]) ++ import ../../packages/zfs-arm64-simd;
-      });
-
-  # ZFS 2.4.4 on this kernel cannot open .zfs/snapshot directories (ELOOP).
+  # Keep /run/restic-snapshot paths consistent with existing restic snapshots
+  # (originally enabled for ZFS 2.4.4 .zfs/snapshot ELOOP on 7.0).
   backupProton.mountSnapshots = true;
 
   # Prebuilt NVIDIA kernel and driver from the maintainer of the module.
