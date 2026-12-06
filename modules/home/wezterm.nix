@@ -12,6 +12,9 @@ in
       local config = wezterm.config_builder()
 
       config.front_end = "${frontEnd}"
+      -- Session of the drop-down terminal (niri.nix). Its programs continue
+      -- when the window closes.
+      config.unix_domains = { { name = "dropdown" } }
       config.enable_wayland = true
 
       config.font = wezterm.font_with_fallback({
