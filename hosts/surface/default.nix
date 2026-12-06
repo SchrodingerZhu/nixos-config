@@ -5,6 +5,7 @@
     ./hardware.nix
     ./audio.nix
     ./bluetooth.nix
+    ./power.nix
     ./disko.nix
     inputs.disko.nixosModules.disko
     inputs.impermanence.nixosModules.impermanence
