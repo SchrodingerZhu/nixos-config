@@ -1,4 +1,4 @@
-# Disko layout for schrodingerzy:
+# Disko layout for presheaf:
 #   * Two NVMe SSDs, each: GPT -> [ ESP (1G, vfat) | ZFS (rest) ]
 #   * Single pool "rpool" built as a NON-REDUNDANT STRIPE (RAID0):
 #     both ZFS partitions are plain top-level vdevs (mode = ""), so capacity is

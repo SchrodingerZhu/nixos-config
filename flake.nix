@@ -74,9 +74,9 @@
     inputs@{ self, nixpkgs, ... }:
     {
       nixosConfigurations = {
-        # Workstation (master branch primary): AMD 9950X, ZFS stripe.
+        # Presheaf (workstation, master branch primary): AMD 9950X, ZFS stripe.
         # Kept in the flake so cross-branch merges don't break eval on either host.
-        schrodingerzy = nixpkgs.lib.nixosSystem {
+        presheaf = nixpkgs.lib.nixosSystem {
           system = "x86_64-linux";
           specialArgs = { inherit inputs; };
           modules = [ ./hosts/workstation/default.nix ];

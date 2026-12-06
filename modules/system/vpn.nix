@@ -41,7 +41,7 @@ let
   # same key repoint it with every keepalive and starve each other of return
   # traffic).
   hostPeers = {
-    schrodingerzy = {
+    presheaf = {
       default = {
         publicKey = "JtPZzImfe+HtDLTEPxsHLbOusQJfOwLyOYjNixNY0k8="; # US-CA p2p
         endpoint = "79.127.185.251:51820";

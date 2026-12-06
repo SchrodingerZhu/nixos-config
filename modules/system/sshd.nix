@@ -57,8 +57,8 @@ in
       names = host: addresses: map (address: "[${address}]:5678") ([ host ] ++ addresses);
     in
     {
-      schrodingerzy = {
-        hostNames = names "schrodingerzy" [ "workstation" "192.168.0.92" "10.77.0.1" ];
+      presheaf = {
+        hostNames = names "presheaf" [ "workstation" "192.168.0.92" "10.77.0.1" ];
         publicKey = "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAIG4o9BfOc7Tu5TCLX3x3RD25cNajeQ0b3BHXxY+v7iFv";
       };
       manifold = {
@@ -78,7 +78,7 @@ in
   # Authorized public keys for inbound login: the user key of each host that
   # logs in to the others.
   users.users.schrodingerzy.openssh.authorizedKeys.keys = [
-    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy" # workstation
+    "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy" # presheaf
   ]
   ++ import ./manifold-user-keys.nix;
 }

@@ -1,5 +1,5 @@
-# Host assembly for "schrodingerzy" — AMD Ryzen 9 9950X workstation.
-{ inputs, pkgs, ... }:
+# Host assembly for "presheaf" — AMD Ryzen 9 9950X workstation.
+{ inputs, lib, pkgs, ... }:
 {
   imports = [
     ./hardware.nix
@@ -39,7 +39,8 @@
   ];
 
   # --- Identity / locale / time ---
-  networking.hostName = "schrodingerzy";
+  networking.hostName = "presheaf";
+  networking.hosts."127.0.0.2" = lib.mkAfter [ "workstation" ];
   networking.hostId = "d7d9d8b0"; # ZFS pool owner id for THIS machine (do not reuse)
 
   # Mirrored ESP: keep the secondary ESP (/boot-fallback on the other NVMe)

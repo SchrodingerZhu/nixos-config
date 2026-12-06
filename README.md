@@ -1,4 +1,4 @@
-# schrodingerzy — NixOS workstation
+# presheaf — NixOS workstation
 
 AMD Ryzen 9 9950X (Zen 5, RDNA2 iGPU) workstation. Flake-based, tracking
 `nixos-unstable`.
@@ -37,7 +37,7 @@ AMD Ryzen 9 9950X (Zen 5, RDNA2 iGPU) workstation. Flake-based, tracking
 ## Rebuild
 
 ```bash
-sudo nixos-rebuild switch --flake /etc/nixos#schrodingerzy
+sudo nixos-rebuild switch --flake /etc/nixos#presheaf
 ```
 
 `/etc/nixos` is a bind mount of `/persist/etc/nixos` (this git repo).

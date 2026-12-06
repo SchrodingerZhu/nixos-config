@@ -15,8 +15,8 @@ let
 
   # Keyed by networking.hostName. `name` is the node name in the cluster.
   nodes = {
-    schrodingerzy = {
-      name = "workstation";
+    presheaf = {
+      name = "presheaf";
       address = "10.77.0.1";
       lanAddress = "192.168.0.92";
       publicKey = "B2e32VsPJbxFycEKpai9WAxImJYtVI6qrZGc+cfCUmc=";
@@ -50,7 +50,7 @@ let
       publicKey = "czqsIHcuVNo5fbZb6igfyguTRnLyLNlG3chHrXaD9n8=";
     };
   };
-  server = nodes.schrodingerzy;
+  server = nodes.presheaf;
   self = nodes.${config.networking.hostName};
   isServer = self == server;
   serverAddress = "${server.address}:7400";
