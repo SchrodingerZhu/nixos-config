@@ -56,6 +56,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
+    # Permission-gated Wayland computer use, AT-SPI inspection, virtual camera,
+    # and neural voice over MCP for niri.
+    niri-computer-use = {
+      url = "github:SchrodingerZhu/niri-computer-use";
+      inputs.nixpkgs.follows = "nixpkgs";
+    };
+
     # NVIDIA DGX Spark hardware support (NVIDIA kernel, driver, fan control).
     # Only its module is used; it builds against the host nixpkgs.
     dgx-spark = {

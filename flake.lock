@@ -496,6 +496,26 @@
         "type": "github"
       }
     },
+    "niri-computer-use": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796614731,
+        "narHash": "sha256-TKpnuKyB2Ouj+X6eixBBDlNlfJ1QXc8g9r00YtpXdaw=",
+        "owner": "SchrodingerZhu",
+        "repo": "niri-computer-use",
+        "rev": "9a95b936c90fe10f1433d8d0413225bfb6a37411",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SchrodingerZhu",
+        "repo": "niri-computer-use",
+        "type": "github"
+      }
+    },
     "niri-stable": {
       "flake": false,
       "locked": {
@@ -830,6 +850,7 @@
         "impermanence": "impermanence",
         "llm-agents": "llm-agents",
         "niri": "niri",
+        "niri-computer-use": "niri-computer-use",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_5",
         "vicinae": "vicinae",

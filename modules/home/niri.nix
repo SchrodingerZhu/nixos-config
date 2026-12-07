@@ -4,7 +4,13 @@
 # is no Mod+Space conflict: Mod+Space launches vicinae, as required.
 # DMS itself is started by its systemd user service (see dms.nix), so we do NOT
 # spawn it here. KeePassXC and fcitx5 are spawned at startup.
-{ config, lib, pkgs, ... }:
+{
+  config,
+  lib,
+  osConfig,
+  pkgs,
+  ...
+}:
 let
   # Height of the drop-down terminal, in percent of the monitor.
   dropdownHeight = "50";
@@ -211,6 +217,10 @@ in
         };
         focus-ring.enable = false;
       }
+    ];
+
+    layer-rules = lib.optionals (osConfig.services.niri-computer-use.enable or false) [
+      osConfig.services.niri-computer-use.niri.layerRuleSetting
     ];
 
     binds = with config.lib.niri.actions; {

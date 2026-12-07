@@ -37,6 +37,7 @@
     ../../modules/system/claude-desktop.nix
     ../../modules/system/guest.nix
     ../../modules/system/agentic-writing.nix
+    ../../modules/system/niri-computer-use.nix
   ];
 
   # --- Identity / locale / time ---
