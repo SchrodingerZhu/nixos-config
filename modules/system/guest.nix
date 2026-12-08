@@ -10,6 +10,8 @@
 #   * No wheel (no sudo), no networkmanager, no novpn (traffic stays on the
 #     VPN where the host runs one), no SSH keys (sshd is key-only -> no remote
 #     login). Seat devices (GPU, audio) come from logind ACLs, not groups.
+#   * Their own Secret Service (gnome-keyring), started and unlocked at login
+#     without a prompt, so that programs can store credentials.
 #
 # Password: mutableUsers = false, so each hash comes from a persistent file
 # (outside the repo). Until it exists the account is locked:
@@ -27,6 +29,25 @@ let
       uid = 1002;
       description = "Visitor";
     };
+  };
+
+  # gnome-keyring, unlocked with a password that the first start generates, so
+  # that nobody has to type one. The password file is next to the keyring, so
+  # this gives no protection against the account itself; the purpose is a
+  # working Secret Service.
+  keyring = pkgs.writeShellApplication {
+    name = "guest-keyring";
+    runtimeInputs = [ pkgs.coreutils ];
+    text = ''
+      umask 077
+      password="''${XDG_DATA_HOME:-$HOME/.local/share}/keyrings/login.password"
+      if [ ! -s "$password" ]; then
+        mkdir -p "$(dirname "$password")"
+        head -c 32 /dev/urandom | base64 --wrap=0 > "$password"
+      fi
+      exec ${pkgs.gnome-keyring}/bin/gnome-keyring-daemon \
+        --foreground --unlock --components=secrets < "$password"
+    '';
   };
 in
 {
@@ -47,4 +68,21 @@ in
   systemd.tmpfiles.rules = lib.mapAttrsToList (
     name: _: "C /home/${name}/AGENTS.md 0644 ${name} users - ${./guest-AGENTS.md}"
   ) accounts;
+
+  # Secret Service for these accounts, which have no KeePassXC. The package is
+  # used by store path only: in the system profile its D-Bus activation and
+  # autostart files would let gnome-keyring take the service name from
+  # KeePassXC in schrodingerzy's session.
+  systemd.user.services.guest-keyring = {
+    description = "Secret Service keyring for the guest accounts";
+    wantedBy = [ "default.target" ];
+    # "|" makes each line an alternative, so the unit starts for any of them.
+    unitConfig.ConditionUser = map (name: "|${name}") (lib.attrNames accounts);
+    serviceConfig = {
+      Type = "dbus";
+      BusName = "org.freedesktop.secrets";
+      ExecStart = lib.getExe keyring;
+      Restart = "on-failure";
+    };
+  };
 }
