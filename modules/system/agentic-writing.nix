@@ -99,7 +99,7 @@ in
       // (self.gpu or { })
     );
 
-    mcp.users = [ "schrodingerzy" "guest" ];
+    mcp.users = [ "schrodingerzy" "guest" "visitor" ];
   };
 
   # Job store and pause state; models, artifacts and the result cache (the
