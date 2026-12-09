@@ -1,11 +1,8 @@
-# Sketch Control Panel: the system control panel, plus permission-gated
-# Wayland computer use, AT-SPI2, virtual camera, and neural voice over MCP.
-{ inputs, ... }:
+# Sketch Control Panel (enabled by Sketch): the virtual camera and computer
+# use over MCP for this user.
+{ ... }:
 {
-  imports = [ inputs.sketch-control-panel.nixosModules.default ];
-
   services.sketch-control-panel = {
-    enable = true;
     virtualCamera.enable = true;
     mcp.users = [ "schrodingerzy" ];
   };

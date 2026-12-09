@@ -1,38 +1,32 @@
-# Accounts and home-manager, shared by every host.
-{ inputs, pkgs, ... }:
+# Accounts, shared by every host. Sketch creates them, gives each the Sketch
+# home, and reads the password hashes from /persist/secrets/<name>.hash.
+{ inputs, sketch, ... }:
 {
-  imports = [ inputs.home-manager.nixosModules.home-manager ];
+  # Our home modules take the flake inputs.
+  home-manager.extraSpecialArgs = { inherit inputs; };
 
-  # --- Users (passwords set interactively into /persist/secrets — see install notes) ---
-  programs.fish.enable = true; # system-level: registered login shell
-  programs.ssh.startAgent = false; # KeePassXC is the SSH agent
+  sketch.users = {
+    schrodingerzy = sketch.lib.admin {
+      uid = 1000; # the same on every host; a fresh install would give 1000 to guest
+      # Inbound login: the user key of each host that logs in to the others.
+      keys = [
+        "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy" # presheaf
+      ]
+      ++ import ./manifold-user-keys.nix;
+      # KeePassXC is the Secret Service and feeds the SSH agent.
+      keyring.enable = false;
+      home = ../home/default.nix;
+    };
 
-  users.mutableUsers = false; # passwords come from persistent hash files (survive the wipe)
-  users.users.root.hashedPasswordFile = "/persist/secrets/root.hash";
-  users.users.schrodingerzy = {
-    isNormalUser = true;
-    uid = 1000; # the same on every host; a fresh install would give 1000 to guest
-    description = "schrodingerzy";
-    extraGroups = [ "wheel" "networkmanager" "video" "audio" ];
-    shell = pkgs.fish;
-    hashedPasswordFile = "/persist/secrets/schrodingerzy.hash";
-    # Rootless podman (distrobox) needs sub-uid/gid mappings; required here
-    # because mutableUsers = false means they aren't allocated otherwise.
-    autoSubUidGidRange = true;
+    # Guests: no sudo, no SSH keys (except on the workstation, see its
+    # default.nix), and a gnome-keyring of their own.
+    guest = sketch.lib.guest {
+      uid = 1001;
+      description = "Guest";
+    };
+    visitor = sketch.lib.guest {
+      uid = 1002;
+      description = "Visitor";
+    };
   };
-
-  # --- home-manager ---
-  home-manager = {
-    useGlobalPkgs = true;
-    useUserPackages = true;
-    extraSpecialArgs = { inherit inputs; };
-    users.schrodingerzy = import ../home/default.nix;
-  };
-
-  environment.systemPackages = with pkgs; [
-    git
-    vim
-    wget
-    curl
-  ];
 }

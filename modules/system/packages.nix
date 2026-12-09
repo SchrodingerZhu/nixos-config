@@ -1,13 +1,19 @@
-# CLI/TUI userland, installed system-wide so every account (including the
-# guest, see guest.nix) gets the same toolset. GUI applications are per-user
-# in modules/home/packages.nix.
-#
-# distrobox is just the CLI wrapper -- its container backend (rootless podman)
-# and the sub-uid/gid ranges are configured at the system level
-# (see the host's default.nix).
-{ pkgs, lib, ... }:
+# CLI/TUI tools for every account (the guests too), on top of the Sketch set.
+# GUI applications are per user, in modules/home/packages.nix.
+{ inputs, pkgs, lib, ... }:
 {
   nixpkgs.overlays = [
+    # claude-code / claude-desktop / codex / chatgpt from numtide/llm-agents.nix (cached).
+    # Taken from its packages output, not overlays.shared-nixpkgs, so the
+    # binaries match what numtide's CI pushed to cache.numtide.com.
+    (final: prev: {
+      inherit (inputs.llm-agents.packages.${prev.stdenv.hostPlatform.system})
+        claude-code
+        claude-desktop
+        codex
+        chatgpt
+        ;
+    })
     (final: prev: {
       # Prefer nixpkgs once it catches up with the local package.
       google-colab-cli =
@@ -45,29 +51,17 @@
     })
   ];
 
-  environment.systemPackages = with pkgs; [
+  sketch.packages = with pkgs; [
     python3
-    distrobox
     claude-code
     codex
     antigravity-cli
     google-colab-cli
-    bubblewrap # bwrap for the codex and ChatGPT sandboxes
     gh # GitHub CLI
-    gnupg
-    waypipe # Forward Wayland applications over SSH.
-    tmux
-    zellij
-
-    # System monitors
-    fastfetch
-    btop
-    htop
     nvtopPackages.amd # AMD Radeon 8060S (RDNA 3.5) iGPU
 
-    # Dev tools (direnv itself is configured in modules/home/direnv.nix)
+    # Dev tools (direnv itself comes from the Sketch home)
     texliveFull # full TeX Live (all packages) -- several GB
-    ripgrep
     sox # audio conversion / recording CLI (sox, play, rec)
     cloudflared # Cloudflare Tunnel client: `cloudflared access ssh`
   ];

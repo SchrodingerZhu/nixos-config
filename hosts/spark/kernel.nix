@@ -8,7 +8,7 @@
   ...
 }:
 let
-  cachyos = inputs.nix-cachyos-kernel;
+  cachyos = inputs.sketch.inputs.nix-cachyos-kernel;
 
   # Tag Ubuntu-nvidia-7.3-7.3.0-1003.3_26.04.1 in NVIDIA/NV-Kernels.
   # Pin tags rather than branch heads: NVIDIA rewrites -next branches on release.
@@ -105,7 +105,7 @@ let
             old:
             keepModuleSignatures old
             // {
-              patches = (old.patches or [ ]) ++ import ../../packages/zfs-arm64-simd;
+              patches = (old.patches or [ ]) ++ import "${inputs.sketch}/packages/zfs-arm64-simd";
               preInstall = (old.preInstall or "") + ''
                 find . -name '*.ko' -print0 \
                   | xargs -0 -r ${pkgs.removeReferencesTo}/bin/remove-references-to -t ${final.kernel.dev}
@@ -117,5 +117,5 @@ let
 in
 {
   boot.kernelPackages = lib.mkForce nvidiaKernelPackages;
-  boot.zfs.package = config.boot.kernelPackages.zfs_cachyos;
+  # boot.zfs.package: Sketch sets config.boot.kernelPackages.zfs_cachyos.
 }

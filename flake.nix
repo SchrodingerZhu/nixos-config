@@ -11,37 +11,13 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    home-manager = {
-      url = "github:nix-community/home-manager";
+    # Sketch Linux: the distribution these machines are built on. It brings
+    # home-manager, disko, impermanence, the CachyOS kernel, niri, DMS,
+    # vicinae, comin and the Sketch Control Panel; its nixpkgs follows ours.
+    sketch = {
+      url = "github:SketchLinux/sketch/dev";
       inputs.nixpkgs.follows = "nixpkgs";
     };
-
-    disko = {
-      url = "github:nix-community/disko";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Pure module flake (no nixpkgs input to follow).
-    impermanence.url = "github:nix-community/impermanence";
-
-    # CachyOS kernel overlay, RELEASE branch (binary-cache backed).
-    # IMPORTANT: do NOT override its nixpkgs (README mandate) — leave as-is.
-    nix-cachyos-kernel.url = "github:xddxdd/nix-cachyos-kernel/release";
-
-    # niri compositor flake. NOT following nixpkgs -> keeps niri.cachix hits
-    # (overriding nixpkgs would rebuild niri from source).
-    # epireyn fork: actively maintained; sodiboo upstream is stale and still
-    # references libdisplay-info_0_2, removed from nixpkgs (sodiboo/niri-flake#1851).
-    niri.url = "github:epireyn/niri-flake";
-
-    # DankMaterialShell — doc recommends following nixpkgs.
-    dms = {
-      url = "github:AvengeMedia/DankMaterialShell/stable";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Vicinae launcher; its overlay builds against the host nixpkgs for graphics compatibility.
-    vicinae.url = "github:vicinaehq/vicinae";
 
     # AI coding agents (claude-code, codex, ...) tracked ahead of nixpkgs;
     # numtide rebuilds daily against its own nixpkgs-unstable pin. NOT following
@@ -53,13 +29,6 @@
     # WireGuard network between the cluster hosts.
     agentic-writing-mcp = {
       url = "github:SchrodingerZhu/agentic-writing-mcp";
-      inputs.nixpkgs.follows = "nixpkgs";
-    };
-
-    # Sketch Linux control panel: system sheets, backups, scheduler, power, and
-    # permission-gated computer use over MCP for niri.
-    sketch-control-panel = {
-      url = "github:SketchLinux/sketch-control-panel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
@@ -78,37 +47,31 @@
   };
 
   outputs =
-    inputs@{ self, nixpkgs, ... }:
+    inputs@{ self, nixpkgs, sketch, ... }:
+    let
+      # A machine: the Sketch system, our modules, and the flake inputs as the
+      # module argument `inputs`.
+      host =
+        path:
+        sketch.lib.mkSystem {
+          specialArgs = { inherit inputs; };
+          modules = [ path ];
+        };
+    in
     {
       nixosConfigurations = {
         # Presheaf (workstation, master branch primary): AMD 9950X, ZFS stripe.
         # Kept in the flake so cross-branch merges don't break eval on either host.
-        presheaf = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/workstation/default.nix ];
-        };
+        presheaf = host ./hosts/workstation/default.nix;
 
         # Laptop (this branch's primary): ASUS ROG Flow Z13 (GZ302EA, Strix Halo).
-        manifold = nixpkgs.lib.nixosSystem {
-          system = "x86_64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/laptop/default.nix ];
-        };
+        manifold = host ./hosts/laptop/default.nix;
 
         # Spark: Dell Pro Max with GB10 (NVIDIA DGX Spark platform), aarch64.
-        spark = nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/spark/default.nix ];
-        };
+        spark = host ./hosts/spark/default.nix;
 
         # Groupoid: Microsoft Surface Pro 11 (Snapdragon X Elite), aarch64.
-        groupoid = nixpkgs.lib.nixosSystem {
-          system = "aarch64-linux";
-          specialArgs = { inherit inputs; };
-          modules = [ ./hosts/surface/default.nix ];
-        };
+        groupoid = host ./hosts/surface/default.nix;
 
         # Installer image for spark (see hosts/spark/installer.nix).
         spark-installer = nixpkgs.lib.nixosSystem {
