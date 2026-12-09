@@ -59,7 +59,7 @@
     # Permission-gated Wayland computer use, AT-SPI inspection, virtual camera,
     # and neural voice over MCP for niri.
     niri-computer-use = {
-      url = "github:SchrodingerZhu/niri-computer-use";
+      url = "github:SchrodingerZhu/niri-computer-use/iced-panel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 

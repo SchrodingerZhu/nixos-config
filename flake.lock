@@ -503,15 +503,16 @@
         ]
       },
       "locked": {
-        "lastModified": 1796614731,
-        "narHash": "sha256-TKpnuKyB2Ouj+X6eixBBDlNlfJ1QXc8g9r00YtpXdaw=",
+        "lastModified": 1796783584,
+        "narHash": "sha256-zA90Dx0Lx0FVnxA6yMNZdcIeaWv66kOPdQ1Z6iw1W04=",
         "owner": "SchrodingerZhu",
         "repo": "niri-computer-use",
-        "rev": "9a95b936c90fe10f1433d8d0413225bfb6a37411",
+        "rev": "840cad7f6f367a654a68b55111585b4bee0c0384",
         "type": "github"
       },
       "original": {
         "owner": "SchrodingerZhu",
+        "ref": "iced-panel",
         "repo": "niri-computer-use",
         "type": "github"
       }
