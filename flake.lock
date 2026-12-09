@@ -931,11 +931,11 @@
         "vicinae": "vicinae"
       },
       "locked": {
-        "lastModified": 1796857018,
-        "narHash": "sha256-qOARfaai1j/vBzu4WaINSzg9+BP6YFMwx+7RyAHaeVo=",
+        "lastModified": 1796859133,
+        "narHash": "sha256-zIvk6YuXVzK30B8m8qAkRZITJbci43Nuo2KwFp/yWX4=",
         "owner": "SketchLinux",
         "repo": "sketch",
-        "rev": "1ba3b1077a0fd4499395275ad490efa211d784be",
+        "rev": "43f9dfccccc13e256522d9cd9e3ea69a5e485fcc",
         "type": "github"
       },
       "original": {
