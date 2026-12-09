@@ -7,13 +7,16 @@
   # The ZFS passphrase from the ZFSKEY stick (TPM-sealed per host).
   sketch.storage.usbUnlock.enable = true;
 
-  # Each host pulls this repository and switches to its own configuration.
+  # Each host follows its own clone of this repository, /persist/etc/nixos,
+  # and switches to its own configuration when master there gets a new
+  # commit. A push to GitHub deploys nothing: a host changes only when its
+  # clone is updated. Whoever can commit to that clone can deploy the host.
   services.comin = {
     enable = true;
     remotes = [
       {
-        name = "origin";
-        url = "https://github.com/SchrodingerZhu/nixos-config.git";
+        name = "local";
+        url = "/persist/etc/nixos";
         branches.main.name = "master";
       }
     ];

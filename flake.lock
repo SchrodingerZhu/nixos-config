@@ -660,6 +660,27 @@
         "type": "github"
       }
     },
+    "nixos-hardware": {
+      "inputs": {
+        "nixpkgs": [
+          "sketch",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796585350,
+        "narHash": "sha256-Dk0+iKrFuEIWe8OwbFun2M5pZ5+ddsqcqAa0bO6/alk=",
+        "owner": "NixOS",
+        "repo": "nixos-hardware",
+        "rev": "14eac95b1e36fede3d2c7e4f4c659b2ceb5307c1",
+        "type": "github"
+      },
+      "original": {
+        "owner": "NixOS",
+        "repo": "nixos-hardware",
+        "type": "github"
+      }
+    },
     "nixpkgs": {
       "locked": {
         "lastModified": 1793977579,
@@ -899,18 +920,22 @@
         "impermanence": "impermanence",
         "niri": "niri",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
+        "nixos-hardware": "nixos-hardware",
         "nixpkgs": [
           "nixpkgs"
         ],
         "sketch-control-panel": "sketch-control-panel",
+        "sketch-eye-saver": "sketch-eye-saver",
+        "sketch-installer": "sketch-installer",
+        "sketch-plymouth": "sketch-plymouth",
         "vicinae": "vicinae"
       },
       "locked": {
-        "lastModified": 1796827456,
-        "narHash": "sha256-OCPl79fJSuxtvH26WGsnrhuwRLtuiKuF258FQ+XKfrA=",
+        "lastModified": 1796855321,
+        "narHash": "sha256-Gj0udWoFN8P/KxA8EwTRKZpv4XxwZyhJk8lgIfYGX7E=",
         "owner": "SketchLinux",
         "repo": "sketch",
-        "rev": "b1b4ba55ff162c407ff2ab6b3f644b11508eb765",
+        "rev": "64acf5367e8629502ba129ff2f11ebca0f9b524e",
         "type": "github"
       },
       "original": {
@@ -928,16 +953,79 @@
         ]
       },
       "locked": {
-        "lastModified": 1796788079,
-        "narHash": "sha256-eFcnraFUQNFruYkuUwjZCEDKsF+T/sSVnsl5Wh9kA0M=",
+        "lastModified": 1796835706,
+        "narHash": "sha256-Dw4qLwlne6PB7WuuxPN2VFiDmgi5um9n5uDOL7XlYb8=",
         "owner": "SketchLinux",
         "repo": "sketch-control-panel",
-        "rev": "deab80237d2bde6c9c5f70fa51e5d38865507290",
+        "rev": "2c4a7f60e08b5c0902d8d5b8c2a35ef5694a23b7",
         "type": "github"
       },
       "original": {
         "owner": "SketchLinux",
         "repo": "sketch-control-panel",
+        "type": "github"
+      }
+    },
+    "sketch-eye-saver": {
+      "inputs": {
+        "home-manager": [
+          "sketch",
+          "home-manager"
+        ],
+        "nixpkgs": [
+          "sketch",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796839115,
+        "narHash": "sha256-/oYCDfFcbrq9rMpOiyCP9BvawRcrsBIg733H0Xrpe4E=",
+        "owner": "SketchLinux",
+        "repo": "sketch-eye-saver",
+        "rev": "8bf8dda84fcce8dd609694229822cef958f8d1a2",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SketchLinux",
+        "repo": "sketch-eye-saver",
+        "type": "github"
+      }
+    },
+    "sketch-installer": {
+      "flake": false,
+      "locked": {
+        "lastModified": 1796854038,
+        "narHash": "sha256-7VpV+BrFDJt1+wGjmFA57xvV1duKEzIcI+/W76NVK+c=",
+        "owner": "SketchLinux",
+        "repo": "sketch-installer",
+        "rev": "65a2f5a468ee2ae23f36d5c56443c420f40cc8f8",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SketchLinux",
+        "ref": "main",
+        "repo": "sketch-installer",
+        "type": "github"
+      }
+    },
+    "sketch-plymouth": {
+      "inputs": {
+        "nixpkgs": [
+          "sketch",
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796853815,
+        "narHash": "sha256-ksrOmk75k8HO8ZC0pSx3UIqQ2cz0qiLUUY6GMLSPqTc=",
+        "owner": "SketchLinux",
+        "repo": "sketch-plymouth",
+        "rev": "51ba0c2af98b51c86c7f02e6d3134ef0fe38a3fc",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SketchLinux",
+        "repo": "sketch-plymouth",
         "type": "github"
       }
     },
