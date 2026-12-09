@@ -931,11 +931,11 @@
         "vicinae": "vicinae"
       },
       "locked": {
-        "lastModified": 1796856347,
-        "narHash": "sha256-AtdWquPxQbqeTh8jSZHtq6rUexSIuHmM7bIErGGiulQ=",
+        "lastModified": 1796857018,
+        "narHash": "sha256-qOARfaai1j/vBzu4WaINSzg9+BP6YFMwx+7RyAHaeVo=",
         "owner": "SketchLinux",
         "repo": "sketch",
-        "rev": "524c8ca3caa7b06efe2a3110cf43a588653c9f63",
+        "rev": "1ba3b1077a0fd4499395275ad490efa211d784be",
         "type": "github"
       },
       "original": {
@@ -1016,11 +1016,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796853815,
-        "narHash": "sha256-ksrOmk75k8HO8ZC0pSx3UIqQ2cz0qiLUUY6GMLSPqTc=",
+        "lastModified": 1796857015,
+        "narHash": "sha256-Puh3PL5HqBAu5mL+S8QgVljkGADtBGkrlOKIiCOoleg=",
         "owner": "SketchLinux",
         "repo": "sketch-plymouth",
-        "rev": "51ba0c2af98b51c86c7f02e6d3134ef0fe38a3fc",
+        "rev": "8b309b28090e6e8aa7b47f7b02f206afbb3c92e6",
         "type": "github"
       },
       "original": {
