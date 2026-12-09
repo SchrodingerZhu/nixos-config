@@ -8,7 +8,6 @@
 {
   imports = [
     ./hardware.nix
-    ./kernel.nix
     inputs.dgx-spark.nixosModules.dgx-spark
 
     ../../modules/system/common.nix
@@ -31,7 +30,8 @@
   networking.hostName = "spark";
   networking.hostId = "f08e87d5"; # ZFS pool owner id for THIS machine (do not reuse)
 
-  sketch.storage = sketch.lib.zfs.single { nvme0 = "/dev/nvme0n1"; };
+  sketch.storage.vdevs = sketch.lib.zfs.single { nvme0 = "/dev/nvme0n1"; };
+  sketch.kernel = "nvidia-gb10";
   sketch.timeZone = "America/New_York"; # stationary host
 
   # NVIDIA kernel (4K pages, as DGX OS ships it), open driver, container

@@ -36,21 +36,7 @@ in
   # zfs-usb-unlock.nix turns this on for the hosts with a TPM.
   boot.initrd.systemd.tpm2.enable = lib.mkForce false;
 
-  boot.kernelPatches = [
-    {
-      # The patch queue of the linux-sp11 project for this model: touchscreen
-      # and pen, performance profile, and fixes for sound, USB-C and the
-      # Wi-Fi rfkill input. Most of it is under review for mainline; the file
-      # names its source. It is for the kernel version of the nixpkgs pin, so
-      # check it with every kernel update and drop what mainline has.
-      name = "surface-pro-11";
-      patch = ../../packages/linux-surface-pro-11.patch;
-      structuredExtraConfig = with lib.kernel; {
-        SPI_HID = module;
-        SPI_HID_OF = module;
-      };
-    }
-  ];
+  # The linux-sp11 patch queue comes with sketch.kernel = "snapdragon-x".
 
   hardware.firmware = [ firmware ];
 

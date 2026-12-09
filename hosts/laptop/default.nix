@@ -28,9 +28,10 @@
   networking.hostId = "84502e96"; # ZFS pool owner id for THIS machine (do not reuse)
 
   # Single NVMe (WD PC SN5000S, 1 TB); the Z13 has one M.2 slot.
-  sketch.storage = sketch.lib.zfs.single {
+  sketch.storage.vdevs = sketch.lib.zfs.single {
     nvme0 = "/dev/disk/by-id/nvme-WD_PC_SN5000S_SDEQTSJ-1T00-1002_25472A800077";
   };
+  sketch.kernel = "cachyos-zen4"; # Zen 5 (Strix Halo)
   sketch.mobile.enable = true;
   # sketch.timeZone unset: the zone follows the location.
 

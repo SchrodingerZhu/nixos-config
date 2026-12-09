@@ -13,13 +13,11 @@
         "ssh-ed25519 AAAAC3NzaC1lZDI1NTE5AAAAII3MmPmNv0RjGULxJZCDhVYg0HIpJU0LVlSIzXsPyFVy" # presheaf
       ]
       ++ import ./manifold-user-keys.nix;
-      # KeePassXC is the Secret Service and feeds the SSH agent.
-      keyring.enable = false;
       home = ../home/default.nix;
     };
 
     # Guests: no sudo, no SSH keys (except on the workstation, see its
-    # default.nix), and a gnome-keyring of their own.
+    # default.nix), and the guest-keyring Secret Service.
     guest = sketch.lib.guest {
       uid = 1001;
       description = "Guest";

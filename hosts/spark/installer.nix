@@ -7,12 +7,13 @@
     ../../installer/module.nix
     (modulesPath + "/installer/cd-dvd/installation-cd-minimal.nix")
     inputs.dgx-spark.nixosModules.dgx-spark
-    ./kernel.nix
+    inputs.sketch.nixosModules.kernel
   ];
 
   nixpkgs.hostPlatform = "aarch64-linux";
 
   # Same kernel and driver as the installed system.
+  sketch.kernel = "nvidia-gb10";
   hardware.dgx-spark.enable = true;
   services.dgx-dashboard.enable = lib.mkForce false;
   # The installer profile asks for every storage driver; the NVIDIA kernel

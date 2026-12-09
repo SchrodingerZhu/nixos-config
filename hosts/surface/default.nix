@@ -28,7 +28,8 @@
   networking.hostName = "groupoid";
   networking.hostId = "91983bda"; # ZFS pool owner id for THIS machine (do not reuse)
 
-  sketch.storage = sketch.lib.zfs.single { nvme0 = "/dev/nvme0n1"; };
+  sketch.storage.vdevs = sketch.lib.zfs.single { nvme0 = "/dev/nvme0n1"; };
+  sketch.kernel = "snapdragon-x";
   sketch.mobile.enable = true;
   # sketch.timeZone unset: the zone follows the location.
 

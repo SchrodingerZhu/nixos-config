@@ -9,6 +9,7 @@
 # Write it to a stick:         installer/write-stick.sh
 {
   config,
+  inputs,
   target,
   pkgs,
   lib,
@@ -35,8 +36,11 @@ in
     (modulesPath + "/profiles/installation-device.nix")
     (modulesPath + "/image/repart.nix")
     ./hardware.nix
-    ../../modules/system/kernel-mainline.nix
+    inputs.sketch.nixosModules.kernel
   ];
+
+  # Same kernel as the installed system, with the linux-sp11 patch queue.
+  sketch.kernel = "snapdragon-x";
 
   nixpkgs.config.allowUnfree = true; # the firmware package of hardware.nix
   hardware.enableRedistributableFirmware = true;

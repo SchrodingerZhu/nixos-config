@@ -30,10 +30,12 @@
 
   # Two NVMe SSDs as a stripe (RAID 0, no redundancy; confirmed with the
   # operator). The ESPs are mirrored by Sketch.
-  sketch.storage = sketch.lib.zfs.stripe {
+  sketch.storage.vdevs = sketch.lib.zfs.stripe {
     nvme0 = "/dev/disk/by-id/nvme-eui.00000006240507979c2d4905500010eb";
     nvme1 = "/dev/disk/by-id/nvme-eui.00000006240507979c2d4905500010e2";
   };
+
+  sketch.kernel = "cachyos-zen4"; # Zen 5 (9950X)
 
   # S3 cache data and metadata; mounted before the services can start.
   disko.devices.zpool.rpool.datasets."safe/seaweedfs" = {
