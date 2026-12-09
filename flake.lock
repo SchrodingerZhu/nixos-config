@@ -496,26 +496,6 @@
         "type": "github"
       }
     },
-    "niri-computer-use": {
-      "inputs": {
-        "nixpkgs": [
-          "nixpkgs"
-        ]
-      },
-      "locked": {
-        "lastModified": 1796783584,
-        "narHash": "sha256-zA90Dx0Lx0FVnxA6yMNZdcIeaWv66kOPdQ1Z6iw1W04=",
-        "owner": "SchrodingerZhu",
-        "repo": "niri-computer-use",
-        "rev": "840cad7f6f367a654a68b55111585b4bee0c0384",
-        "type": "github"
-      },
-      "original": {
-        "owner": "SchrodingerZhu",
-        "repo": "niri-computer-use",
-        "type": "github"
-      }
-    },
     "niri-stable": {
       "flake": false,
       "locked": {
@@ -850,11 +830,31 @@
         "impermanence": "impermanence",
         "llm-agents": "llm-agents",
         "niri": "niri",
-        "niri-computer-use": "niri-computer-use",
         "nix-cachyos-kernel": "nix-cachyos-kernel",
         "nixpkgs": "nixpkgs_5",
+        "sketch-control-panel": "sketch-control-panel",
         "vicinae": "vicinae",
         "zen-browser": "zen-browser"
+      }
+    },
+    "sketch-control-panel": {
+      "inputs": {
+        "nixpkgs": [
+          "nixpkgs"
+        ]
+      },
+      "locked": {
+        "lastModified": 1796788079,
+        "narHash": "sha256-eFcnraFUQNFruYkuUwjZCEDKsF+T/sSVnsl5Wh9kA0M=",
+        "owner": "SketchLinux",
+        "repo": "sketch-control-panel",
+        "rev": "deab80237d2bde6c9c5f70fa51e5d38865507290",
+        "type": "github"
+      },
+      "original": {
+        "owner": "SketchLinux",
+        "repo": "sketch-control-panel",
+        "type": "github"
       }
     },
     "soulver-cpp": {

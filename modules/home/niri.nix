@@ -219,8 +219,8 @@ in
       }
     ];
 
-    layer-rules = lib.optionals (osConfig.services.niri-computer-use.enable or false) [
-      osConfig.services.niri-computer-use.niri.layerRuleSetting
+    layer-rules = lib.optionals (osConfig.services.sketch-control-panel.enable or false) [
+      osConfig.services.sketch-control-panel.niri.layerRuleSetting
     ];
 
     binds = with config.lib.niri.actions; {

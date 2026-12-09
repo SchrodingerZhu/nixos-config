@@ -56,10 +56,10 @@
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
-    # Permission-gated Wayland computer use, AT-SPI inspection, virtual camera,
-    # and neural voice over MCP for niri.
-    niri-computer-use = {
-      url = "github:SchrodingerZhu/niri-computer-use";
+    # Sketch Linux control panel: system sheets, backups, scheduler, power, and
+    # permission-gated computer use over MCP for niri.
+    sketch-control-panel = {
+      url = "github:SketchLinux/sketch-control-panel";
       inputs.nixpkgs.follows = "nixpkgs";
     };
 
