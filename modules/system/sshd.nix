@@ -11,15 +11,23 @@
 # identity across the rollback (no "REMOTE HOST IDENTIFICATION HAS CHANGED").
 { lib, ... }:
 let
-  # Key exchange with post-quantum methods only: Streamlined NTRU Prime first
-  # (under its two names), then the two ML-KEM methods. The methods that a
-  # quantum computer can break (curve25519, ECDH, Diffie-Hellman alone) are
-  # not offered, so a client without one of these four cannot connect.
-  kexAlgorithms = [
+  # Post-quantum key exchange: Streamlined NTRU Prime first (under its two
+  # names), then the two ML-KEM methods.
+  postQuantumKex = [
     "sntrup761x25519-sha512"
     "sntrup761x25519-sha512@openssh.com"
     "mlkem768x25519-sha256"
     "mlkem768nistp256-sha256"
+  ];
+
+  # Classical key exchange above 256 bits, for clients that have none of the
+  # post-quantum methods. A quantum computer can break these. The 256-bit
+  # curves (curve25519, P-256) and the 2048-bit group are not offered.
+  classicalKex = [
+    "ecdh-sha2-nistp521"
+    "ecdh-sha2-nistp384"
+    "diffie-hellman-group18-sha512"
+    "diffie-hellman-group16-sha512"
   ];
 in
 {
@@ -29,7 +37,7 @@ in
     openFirewall = true; # opens 5678/tcp in the nftables firewall
 
     settings = {
-      KexAlgorithms = kexAlgorithms;
+      KexAlgorithms = postQuantumKex ++ classicalKex;
       PasswordAuthentication = false;
       KbdInteractiveAuthentication = false;
       AuthenticationMethods = "publickey"; # key-only, belt-and-braces
@@ -46,9 +54,9 @@ in
   };
 
   # The client decides which method both sides use: it takes the first one in
-  # its own list that the server has. "^" puts these four at the head of the
-  # client's list and keeps the other methods for servers elsewhere.
-  programs.ssh.extraConfig = "KexAlgorithms ^${lib.concatStringsSep "," kexAlgorithms}";
+  # its own list that the server has. "^" puts the post-quantum methods at the
+  # head of the client's list and keeps the other methods for servers elsewhere.
+  programs.ssh.extraConfig = "KexAlgorithms ^${lib.concatStringsSep "," postQuantumKex}";
 
   # Cluster sshd listens on :5678 (:22 is Cowrie). Addresses resolve through
   # /etc/hosts (from /persist/secrets/hosts), so no IPs appear here.
