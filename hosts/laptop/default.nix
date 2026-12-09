@@ -23,6 +23,11 @@
     ../../modules/system/sketch-control-panel.nix
   ];
 
+  # The hardware report (nixos-facter, serial numbers removed): Sketch's
+  # hardware rules read it, for example to load amdgpu in the initrd so that
+  # the boot screen draws on the GPU from the start.
+  hardware.facter.reportPath = ./facter.json;
+
   # --- Identity / locale / time ---
   networking.hostName = "manifold";
   networking.hostId = "84502e96"; # ZFS pool owner id for THIS machine (do not reuse)
