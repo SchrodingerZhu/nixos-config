@@ -39,6 +39,15 @@
         in
         if lib.versionAtLeast prev.antigravity-hub.version local.version then prev.antigravity-hub else local;
 
+      # pi 1.9.0 adds the Google AI Ultra sign-in. llm-agents.nix takes over
+      # again when its version is the same or newer.
+      pi =
+        let
+          upstream = inputs.llm-agents.packages.${prev.stdenv.hostPlatform.system}.pi;
+          local = final.callPackage ../../packages/pi/package.nix { pi = upstream; };
+        in
+        if lib.versionAtLeast upstream.version local.version then upstream else local;
+
       # ML-DSA 44 + Ed25519 keys for the SSH agent: upstream pull request 13522
       # at commit 4948f512, planned for 2.8.1. Remove this override when nixpkgs
       # has a release with the change; the patch then fails to apply.
@@ -55,6 +64,7 @@
     python3
     claude-code
     codex
+    pi
     antigravity-cli
     google-colab-cli
     gh # GitHub CLI
