@@ -4,6 +4,9 @@
   # Security key or password for login and sudo.
   sketch.u2f.enable = true;
 
+  # Altype: help for the text you type, in the fcitx5 candidate window.
+  sketch.altype.enable = true;
+
   # The ZFS passphrase from the ZFSKEY stick (TPM-sealed per host).
   sketch.storage.usbUnlock.enable = true;
 
