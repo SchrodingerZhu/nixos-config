@@ -4,9 +4,7 @@
 # last minutes before a stop were not in the journal.
 { pkgs, ... }:
 {
-  services.journald.extraConfig = ''
-    SyncIntervalSec=5s
-  '';
+  services.journald.settings.Journal.SyncIntervalSec = "5s";
 
   # One line a minute with the state that tells a thermal or memory problem
   # from a stop without a cause: read the last lines of the boot before with
