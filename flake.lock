@@ -8,11 +8,11 @@
         ]
       },
       "locked": {
-        "lastModified": 1796603401,
-        "narHash": "sha256-YQn5MqfhZ8J7G7NNJtAzW/zwsFcMLUqd+2Tr4XCu3GU=",
+        "lastModified": 1797657566,
+        "narHash": "sha256-tVMtE/2G1xrAgi5XurgUOgto7ZnFtYTvfy3iCqFvTgU=",
         "owner": "SchrodingerZhu",
         "repo": "agentic-writing-mcp",
-        "rev": "2059d6b9b70b8f4b01115f91270d1988217cee31",
+        "rev": "a87252248cdd6d5064061d279298f53aaa0afeee",
         "type": "github"
       },
       "original": {
