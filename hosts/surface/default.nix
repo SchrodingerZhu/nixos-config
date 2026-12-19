@@ -6,6 +6,7 @@
     ./audio.nix
     ./bluetooth.nix
     ./power.nix
+    ./crash-capture.nix
 
     ../../modules/system/common.nix
     ../../modules/system/users.nix
