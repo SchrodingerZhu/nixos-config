@@ -101,7 +101,10 @@ in
       "-port.grpc=18080"
       "-master=127.0.0.1:9333"
       "-dir=${dataDir}/volume"
-      "-max=256"
+      # One volume holds 1 GiB (-volumeSizeLimitMB of the master), so this is
+      # the capacity in GiB. Keep it below the quota of the dataset
+      # (hosts/workstation/default.nix); the rest is for the filer metadata.
+      "-max=360"
     ];
   };
 

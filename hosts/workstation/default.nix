@@ -42,7 +42,7 @@
     type = "zfs_fs";
     mountpoint = "/var/lib/seaweedfs";
     options = {
-      quota = "200G";
+      quota = "400G";
       compression = "zstd";
       dedup = "off";
       recordsize = "128K";
