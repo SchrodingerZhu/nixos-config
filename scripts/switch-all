@@ -1,0 +1,140 @@
+#!/usr/bin/env bash
+# Switch every host to the state of this clone, then delete old generations
+# and unused store paths on each host.
+#
+# Steps, each with a question before it:
+#   1. Commit the tracked changes of this clone to master. comin on this host
+#      follows this clone, so the commit starts the switch here.
+#   2. Push master to origin.
+#   3. Run scripts/sync-hosts for the other hosts (clone, switch, reboot).
+#   4. Run nix-collect-garbage -d on each host, as you and as root.
+#
+# Step 4 deletes all generations but the current one, so a host cannot go
+# back to an older system after it. The system a host booted from stays in
+# the store until its next boot.
+#
+# Usage: scripts/switch-all
+#   Run it from a normal terminal (sudo needs you).
+set -euo pipefail
+
+HOSTS=(presheaf manifold spark groupoid)
+BRANCH=master
+
+repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+cd "$repo"
+self=$(cat /proc/sys/kernel/hostname)
+
+bold=$'\e[1m' yellow=$'\e[1;33m' green=$'\e[32m' red=$'\e[31m' reset=$'\e[0m'
+[[ -t 1 ]] || bold='' yellow='' green='' red='' reset=''
+
+say()  { printf '  %s\n' "$*"; }
+todo() { printf '  %s>> %s%s\n' "$yellow" "$*" "$reset"; }
+ok()   { printf '  %s%s%s\n' "$green" "$*" "$reset"; }
+bad()  { printf '  %s%s%s\n' "$red" "$*" "$reset" >&2; }
+
+# ask "question" -> 0 for yes (default), 1 for no
+ask() {
+  local a
+  read -r -p "  $1 [Y/n] " a </dev/tty || return 1
+  [[ -z $a || $a == [yY]* ]]
+}
+
+if [[ $(git symbolic-ref --short HEAD) != "$BRANCH" ]]; then
+  bad "this clone is not on $BRANCH"
+  exit 1
+fi
+
+# --- step 1: commit, and the switch of this host ----------------------------
+
+wait_for_local_switch() {
+  local before=$1 sys k
+  say "Waiting for comin to switch $self."
+  say "(Press Enter to stop waiting; it carries on in the background.)"
+  for ((k = 0; k < 360; k++)); do             # up to 30 minutes
+    sys=$(readlink /run/current-system)
+    if [[ $sys != "$before" ]]; then
+      ok "comin switched: ${sys#/nix/store/}"
+      return 0
+    fi
+    if read -r -t 5 </dev/tty; then
+      todo "Not switched yet. Check later: journalctl -u comin -e"
+      return 1
+    fi
+  done
+  todo "comin has not switched after 30 minutes. Check: journalctl -u comin -e"
+  return 1
+}
+
+echo "${bold}== $self: commit and switch${reset}"
+if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+  git status --short --untracked-files=no | sed 's/^/  /'
+  if ! ask "Commit these changes to $BRANCH? (comin then switches $self)"; then
+    todo "Nothing committed. Commit the changes, then run this script again."
+    exit 1
+  fi
+  msg=
+  while [[ -z $msg ]]; do
+    read -r -p "  Commit message: " msg </dev/tty
+  done
+  sys_before=$(readlink /run/current-system)
+  git commit --quiet --all --message "$msg"
+  ok "committed $(git log -1 --format='%h %s')"
+  if [[ $(systemctl is-active comin) == active ]]; then
+    wait_for_local_switch "$sys_before" || true
+  else
+    todo "comin is not running on $self. Switch with:"
+    say "sudo nixos-rebuild switch --flake $repo#$self"
+  fi
+else
+  say "no tracked changes; $BRANCH is at $(git log -1 --format='%h %s')"
+fi
+
+# --- step 2: origin ---------------------------------------------------------
+
+echo
+echo "${bold}== origin${reset}"
+if ask "Push $BRANCH to origin?"; then
+  if git push --quiet origin "$BRANCH"; then ok "pushed"; else bad "push failed"; fi
+fi
+
+# --- step 3: the other hosts ------------------------------------------------
+
+echo
+if ask "Sync and switch the other hosts now (scripts/sync-hosts)?"; then
+  "$repo/scripts/sync-hosts" || todo "Some hosts are not done; see the summary above."
+fi
+
+# --- step 4: garbage collection ---------------------------------------------
+
+collect() {
+  local h=$1
+  if [[ $h == "$self" ]]; then
+    nix-collect-garbage -d && sudo nix-collect-garbage -d
+  else
+    ssh -t -o ConnectTimeout=10 "$h" 'nix-collect-garbage -d && sudo nix-collect-garbage -d'
+  fi
+}
+
+cleaned=() skipped=() failed=()
+for h in "${HOSTS[@]}"; do
+  echo
+  echo "${bold}== $h: garbage collection${reset}"
+  if ! ask "Delete old generations and unused store paths on $h?"; then
+    skipped+=("$h")
+    continue
+  fi
+  if collect "$h"; then
+    ok "$h is clean"
+    cleaned+=("$h")
+  else
+    bad "garbage collection failed on $h"
+    failed+=("$h")
+  fi
+done
+
+echo
+echo "${bold}Summary${reset}"
+echo "  cleaned: ${cleaned[*]:-none}"
+echo "  skipped: ${skipped[*]:-none}"
+echo "  failed:  ${failed[*]:-none}"
+((${#failed[@]} == 0))

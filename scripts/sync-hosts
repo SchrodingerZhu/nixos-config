@@ -1,0 +1,291 @@
+#!/usr/bin/env bash
+# Bring every other host's clone of this repository up to this clone's master,
+# then walk through each host's switch and, when needed, its reboot.
+#
+# Each host's comin follows its own /persist/etc/nixos, so moving master there
+# is what deploys it. A host without comin running yet (one that predates it)
+# needs one manual switch; the script offers to run it over SSH.
+#
+# A reboot is needed when the new system has a different kernel, initrd or
+# kernel modules from the booted one. The root pool is unlocked at boot from
+# the ZFSKEY USB stick, so before each reboot the script asks you to move the
+# stick to that host and waits until the host sees it.
+#
+# Usage: scripts/sync-hosts [host...]
+#   With no hosts, handles every host in HOSTS except the one running this.
+#   Run it from a normal terminal (sudo on the hosts needs you).
+#
+# A host is skipped (never forced) when its clone has uncommitted changes,
+# is not on master, or has commits this clone lacks.
+set -euo pipefail
+
+HOSTS=(presheaf manifold spark groupoid)
+HEADLESS=(presheaf spark)   # no screen to type the pool passphrase into
+REPO_PATH=/persist/etc/nixos
+BRANCH=master
+SYNC_REF=refs/sync/$BRANCH
+KEY_DEV=/dev/disk/by-label/ZFSKEY
+
+repo=$(git -C "$(dirname "$0")" rev-parse --show-toplevel)
+cd "$repo"
+
+self=$(cat /proc/sys/kernel/hostname)
+if (($# > 0)); then
+  targets=("$@")
+else
+  targets=()
+  for h in "${HOSTS[@]}"; do
+    [[ $h == "$self" ]] || targets+=("$h")
+  done
+fi
+
+if [[ $(git symbolic-ref --short HEAD) != "$BRANCH" ]]; then
+  echo "error: this clone is not on $BRANCH" >&2
+  exit 1
+fi
+if [[ -n $(git status --porcelain --untracked-files=no) ]]; then
+  echo "error: this clone has uncommitted changes; commit them first" >&2
+  exit 1
+fi
+
+head=$(git rev-parse HEAD)
+
+bold=$'\e[1m' yellow=$'\e[1;33m' green=$'\e[32m' red=$'\e[31m' reset=$'\e[0m'
+[[ -t 1 ]] || bold='' yellow='' green='' red='' reset=''
+
+say()  { printf '  %s\n' "$*"; }
+todo() { printf '  %s>> %s%s\n' "$yellow" "$*" "$reset"; }
+ok()   { printf '  %s%s%s\n' "$green" "$*" "$reset"; }
+bad()  { printf '  %s%s%s\n' "$red" "$*" "$reset" >&2; }
+
+# Remote command without a terminal; never reads our stdin.
+rsh() { ssh -n -o ConnectTimeout=10 -o BatchMode=yes "$@"; }
+# Remote command with a terminal, for sudo prompts.
+rtty() { ssh -t -o ConnectTimeout=10 "$@"; }
+
+# ask "question" -> 0 for yes (default), 1 for no
+ask() {
+  local a
+  read -r -p "  $1 [Y/n] " a </dev/tty || return 1
+  [[ -z $a || $a == [yY]* ]]
+}
+
+is_headless() {
+  local x
+  for x in "${HEADLESS[@]}"; do [[ $x == "$1" ]] && return 0; done
+  return 1
+}
+
+current_system() { rsh "$1" readlink /run/current-system; }
+
+# Prints the differing boot parts, empty when no reboot is needed.
+reboot_reasons() {
+  ssh -o ConnectTimeout=10 -o BatchMode=yes "$1" bash -s <<'EOF'
+for p in kernel initrd kernel-modules; do
+  [ "$(readlink /run/booted-system/$p)" = "$(readlink /run/current-system/$p)" ] || printf '%s ' "$p"
+done
+EOF
+}
+
+# --- step 1: move the clone -------------------------------------------------
+
+sync_clone() {
+  local h=$1 before after rc=0
+  before=$(ssh -o ConnectTimeout=10 -o BatchMode=yes "$h" bash -s -- "$REPO_PATH" "$BRANCH" <<'EOF'
+set -e
+cd "$1"
+if [ "$(git symbolic-ref --short HEAD)" != "$2" ]; then
+  echo "clone is not on $2" >&2; exit 3
+fi
+if [ -n "$(git status --porcelain --untracked-files=no)" ]; then
+  echo "clone has uncommitted changes" >&2; exit 3
+fi
+git rev-parse HEAD
+EOF
+  ) || rc=$?
+  ((rc == 0)) || return "$rc"   # 3: clone not clean; anything else: SSH failed
+
+  if [[ $before == "$head" ]]; then
+    say "clone already at ${head:0:7}"
+    moved=0
+    return 0
+  fi
+  if ! git cat-file -e "$before^{commit}" 2>/dev/null ||
+     ! git merge-base --is-ancestor "$before" "$head"; then
+    bad "clone has commits this one lacks (${before:0:7}); pull them here first"
+    return 3
+  fi
+
+  # The checked-out branch cannot be pushed to directly, so push to a side
+  # ref and fast-forward from it on the host.
+  git push --quiet --force "ssh://$h$REPO_PATH" "$head:$SYNC_REF" || return 1
+  after=$(ssh -o ConnectTimeout=10 -o BatchMode=yes "$h" bash -s -- "$REPO_PATH" "$SYNC_REF" <<'EOF'
+set -e
+cd "$1"
+git merge --quiet --ff-only "$2" >&2
+git rev-parse HEAD
+EOF
+  ) || return 1
+  moved=1
+  ok "clone ${before:0:7} -> ${after:0:7}"
+}
+
+# --- step 2: switch ---------------------------------------------------------
+
+switch_host() {
+  local h=$1 sys_before=$2 sys k
+  if [[ $(rsh "$h" systemctl is-active comin 2>/dev/null) == active ]]; then
+    if ((!moved)); then
+      say "comin is running there and the clone did not move; nothing to switch."
+      return 0
+    fi
+    say "comin is running there and switches on its own; waiting for it."
+    say "(Press Enter to stop waiting; it carries on in the background.)"
+    for ((k = 0; k < 360; k++)); do           # up to 30 minutes
+      sys=$(current_system "$h" 2>/dev/null) || sys=$sys_before
+      if [[ $sys != "$sys_before" ]]; then
+        ok "comin switched: ${sys#/nix/store/}"
+        return 0
+      fi
+      if read -r -t 5 </dev/tty; then
+        todo "Not switched yet. Check later on $h: journalctl -u comin -e"
+        return 2
+      fi
+    done
+    todo "comin has not switched after 30 minutes. Check on $h: journalctl -u comin -e"
+    return 2
+  fi
+
+  todo "SWITCH NOW: comin is not running on $h yet, so this first switch is manual."
+  say "Command: ssh -t $h sudo nixos-rebuild switch --flake $REPO_PATH#$h"
+  if ask "Run it now? (sudo there asks for your password or a key touch)"; then
+    if rtty "$h" sudo nixos-rebuild switch --flake "$REPO_PATH#$h"; then
+      ok "switched"
+      return 0
+    fi
+    # switch-to-configuration also fails when only some units fail to start;
+    # the new system is active then, so carry on to the reboot check.
+    sys=$(current_system "$h" 2>/dev/null) || sys=$sys_before
+    if [[ $sys != "$sys_before" ]]; then
+      todo "Switched, but some units failed (above). Fix them on $h: systemctl --failed"
+      return 0
+    fi
+    bad "switch failed on $h"
+    return 1
+  fi
+  todo "Switch $h yourself with the command above, then run this script again for it."
+  return 2
+}
+
+# --- step 3: reboot, with the USB key ---------------------------------------
+
+wait_for_key() {
+  local h=$1 a
+  echo
+  if is_headless "$h"; then
+    todo "${bold}MOVE THE ZFSKEY USB STICK TO $h NOW.${reset}${yellow}"
+    todo "$h is headless: without the stick it stops at the passphrase prompt"
+    todo "with no screen, and you cannot reach it until you plug the stick in."
+  else
+    say "$h has a screen: type the pool passphrase there at boot (or plug in the ZFSKEY stick)."
+    return 0
+  fi
+  say "Waiting until $h sees the stick ($KEY_DEV). Type s + Enter to skip the reboot."
+  while :; do
+    if rsh "$h" test -e "$KEY_DEV" 2>/dev/null; then
+      ok "$h sees the ZFSKEY stick"
+      return 0
+    fi
+    if read -r -t 2 a </dev/tty && [[ $a == [sS]* ]]; then
+      return 1
+    fi
+  done
+}
+
+wait_for_reboot() {
+  local h=$1 k
+  say "Waiting for $h to go down..."
+  for ((k = 0; k < 60; k++)); do
+    rsh "$h" true 2>/dev/null || break
+    sleep 2
+  done
+  say "Waiting for $h to come back (up to 15 minutes)..."
+  for ((k = 0; k < 180; k++)); do
+    sleep 5
+    if rsh "$h" true 2>/dev/null; then
+      ok "$h is back up"
+      return 0
+    fi
+  done
+  bad "$h did not come back within 15 minutes; check it (is the stick in?)"
+  return 1
+}
+
+reboot_host() {
+  local h=$1 why
+  why=$(reboot_reasons "$h") || { bad "could not read $h's boot state"; return 1; }
+  if [[ -z $why ]]; then
+    ok "no reboot needed (same kernel, initrd and modules as booted)"
+    return 0
+  fi
+  todo "REBOOT NEEDED on $h: new ${why% }."
+  wait_for_key "$h" || {
+    todo "Reboot skipped. Before you reboot $h later, plug the ZFSKEY stick into it."
+    return 2
+  }
+  if ! ask "Reboot $h now?"; then
+    todo "Reboot $h yourself when ready (keep the stick in it): ssh -t $h sudo systemctl reboot"
+    return 2
+  fi
+  rtty "$h" sudo systemctl reboot || true
+  wait_for_reboot "$h" || return 1
+  why=$(reboot_reasons "$h") || why=unknown
+  if [[ -n $why ]]; then
+    bad "$h still boots an older ${why% }"
+    return 1
+  fi
+  ok "$h runs the new system"
+  todo "You can take the ZFSKEY stick out of $h now."
+}
+
+# --- main -------------------------------------------------------------------
+
+echo "${bold}Syncing $BRANCH at $(git log -1 --format='%h %s' HEAD)${reset}"
+
+done_hosts=() pending=() failed=()
+moved=0   # set by sync_clone: 1 when it moved the host's clone
+
+for h in "${targets[@]}"; do
+  echo
+  echo "${bold}== $h${reset}"
+  rc=0
+  sys_before=$(current_system "$h" 2>/dev/null) || {
+    bad "cannot reach $h over SSH"
+    failed+=("$h")
+    continue
+  }
+  sync_clone "$h" || rc=$?
+  if ((rc != 0)); then
+    ((rc == 3)) && pending+=("$h (clone)") || failed+=("$h")
+    continue
+  fi
+  switch_host "$h" "$sys_before" || rc=$?
+  case $rc in
+    0) ;;
+    2) pending+=("$h (switch)"); continue ;;
+    *) failed+=("$h"); continue ;;
+  esac
+  reboot_host "$h" || rc=$?
+  case $rc in
+    0) done_hosts+=("$h") ;;
+    2) pending+=("$h (reboot)") ;;
+    *) failed+=("$h") ;;
+  esac
+done
+
+echo
+echo "${bold}Summary${reset}"
+echo "  done:    ${done_hosts[*]:-none}"
+echo "  pending: ${pending[*]:-none}"
+echo "  failed:  ${failed[*]:-none}"
+((${#failed[@]} == 0 && ${#pending[@]} == 0))
