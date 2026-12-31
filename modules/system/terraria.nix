@@ -127,12 +127,18 @@ in
     }
   ];
 
-  networking.interfaces.lo.ipv4.addresses = [
-    {
-      inherit address;
-      prefixLength = 32;
-    }
-  ];
+  # Not networking.interfaces.lo: NixOS starts that unit only at boot, so a
+  # switch would leave the address out.
+  systemd.services.terraria-address = {
+    description = "Address of the Terraria server for the Cloudflare Tunnel";
+    wantedBy = [ "multi-user.target" ];
+    serviceConfig = {
+      Type = "oneshot";
+      RemainAfterExit = true;
+      ExecStart = "${pkgs.iproute2}/bin/ip address replace ${address}/32 dev lo";
+      ExecStop = "${pkgs.iproute2}/bin/ip address delete ${address}/32 dev lo";
+    };
+  };
 
   # cloudflared connects from this host, over `lo`, which the firewall trusts.
   # This keeps every other service of the host off the address.
