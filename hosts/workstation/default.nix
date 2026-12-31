@@ -21,6 +21,7 @@
     ../../modules/system/claude-desktop.nix
     ../../modules/system/agentic-writing.nix
     ../../modules/system/cloudflared-tunnel.nix
+    ../../modules/system/terraria.nix
   ];
 
   # --- Identity / locale / time ---
